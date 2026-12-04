@@ -796,10 +796,10 @@ def plan_stack(
     links = {i: f"{sub}/{e.stem}" for e in (words or []) for i in e.token_ids}
     changes = [_plan_text(vault, title.strip(), source_text, result, lang, settings, today, allow_duplicate,
                           sub_labels or {}, links)]
-    text_skipped = changes[0].status == "skip"
     changes += _plan_roots(vault, sanitize_filename(title), result, lang, settings, today, lang_code)
     changes += _plan_grammar(vault, sanitize_filename(title), result, lang, settings, today)
-    if words and not text_skipped:
+    if words:
+        # 原文がすでにノートにある（テキストはスキップ）場合も、単語ノートは登録する（以前に保存した文章の単語を拾える）
         changes += _plan_words(vault, sanitize_filename(title), words, lang, settings, today)
 
     # 同じファイルに複数の変更が向かう（サニタイズ後に名前が衝突）場合は後者をスキップ
