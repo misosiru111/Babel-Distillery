@@ -51,7 +51,7 @@ flowchart LR
 Python 3.11以上が必要です。
 
 ```powershell
-git clone https://github.com/<your-account>/Babel-Distillery.git
+git clone https://github.com/misosiru111/Babel-Distillery.git
 cd Babel-Distillery
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1        # macOS / Linux: source .venv/bin/activate
