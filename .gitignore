@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# 秘密情報・個人の設定
+.env
+.streamlit/secrets.toml
+configs/profile.yaml
+
+# 個人の Obsidian Vault（アプリの書き込み先。リポジトリには含めない）
+vault/
+
+# OS / ログ
+*.log
+.DS_Store
+Thumbs.db

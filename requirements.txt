@@ -1,0 +1,8 @@
+streamlit>=1.50
+openai>=1.40
+anthropic>=2.17
+pydantic>=2.6
+PyYAML>=6.0
+python-dotenv>=1.0
+pandas>=2.0
+pyperclip>=1.8

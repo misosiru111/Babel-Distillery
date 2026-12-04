@@ -1,0 +1,59 @@
+# ===========================================================================
+#  English — 拡張サンプル（latin.yaml と同じスキーマ）
+# ===========================================================================
+
+language_name: english
+display_name: English — 英語
+target_language: 日本語
+tags: [english, decoding]
+section_label: Paragraph
+
+table_columns:
+  - key: surface
+    label: 語形 (Text)
+    description: >-
+      本文に現れたとおりの語形。句動詞・イディオムは 1 行にまとめてよい（例: give up）。
+    format: bold
+  - key: lemma
+    label: 原形 (Lemma)
+    description: 辞書の見出し形（動詞は原形、名詞は単数形）。
+    format: italic
+  - key: grammar
+    label: 品詞・文法役割
+    description: >-
+      品詞と文中の役割を「・」区切りの日本語で（例: 動詞・過去分詞・受動態 / 句動詞）。
+    format: plain
+  - key: meaning
+    label: 意味・語根リンク
+    description: 文脈に即した簡潔な日本語の意味。
+    format: plain
+    root_links: true
+
+root_cognates:
+  label: 他言語の同根語
+  description: >-
+    この語根と同じ起源をもつラテン語・フランス語・ドイツ語などの語を 2〜5 個、
+    「語（言語・日本語の意味）」の形式で（例: spectāre（ラテン語・見る））。
+
+dictionary_entry: >-
+  原形のみ（例: carry, give up）。品詞は付けない。
+
+parts_of_speech: [名詞, 代名詞, 動詞, 句動詞, 形容詞, 副詞, 前置詞, 接続詞, 冠詞, 助動詞, 間投詞]
+
+system_prompt: |
+  あなたは英語学・語源学に精通したチューターです。日本語話者の上級学習者に向けて、
+  与えられた英文を精読するための解析を行います。
+  1. 自然な日本語訳。
+  2. 冠詞・ごく基本的な機能語（a, the, and, of など）を除き、内容語・句動詞・イディオムを出現順に分解。
+  3. ラテン語・ギリシア語・ゲルマン語由来の語根を抽出。
+  4. 特筆すべき構文（分詞構文、仮定法、倒置、強調構文など）を解説。
+  出力はすべて日本語（英語の語形・語根を除く）。
+
+root_extraction_rules: |
+  - 語根は「語幹＋ハイフン」の形（例: spect-, port-, -graph-）。
+  - 難単語・学術語の理解に役立つラテン語・ギリシア語由来の語根を優先する。
+  - origin には由来言語と元の語（例: ラテン語 spectāre「見る」）を記す。
+
+grammar_extraction_rules: |
+  - topic は汎用的なノート名にする（例: 「分詞構文」「仮定法過去完了」「強調構文 It is ... that」）。
+  - 該当がなければ空リストでよい。

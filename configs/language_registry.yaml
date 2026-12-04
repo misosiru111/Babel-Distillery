@@ -1,0 +1,54 @@
+# ===========================================================================
+#  言語の登録簿 — 副訳の候補と、言語どうしの近さ（類似度）の計算に使う
+#
+#  similarity(a, b) = max(語彙類似度, 系統の近さ)
+#    - 語彙類似度 (lexical_similarity): Ethnologue の語彙類似度係数。
+#      Wikipedia "Lexical similarity" の表（Ethnologue 収集）から、
+#      下の languages に含まれる言語の組だけを転記。表にない組は使わない。
+#      ※ ラテン語・日本語はこの表に含まれていない。
+#    - 系統の近さ: lineage（系統分類の上位から順に並べたもの）の共通部分の長さ
+#      ÷ 長い方の長さ。祖語と子孫語（ラテン語→フランス語など）も近くなる。
+#
+#  lineage の最後の要素は言語自身。label は副訳の見出し（Obsidian にも書かれる）。
+# ===========================================================================
+
+languages:
+  japanese:      {name: 日本語,         code: ja,  label: 和訳, lineage: [Japonic, Japanese]}
+  english:       {name: 英語,           code: en,  label: 英訳, lineage: [Indo-European, Germanic, West Germanic, Anglo-Frisian, English]}
+  german:        {name: ドイツ語,       code: de,  label: 独訳, lineage: [Indo-European, Germanic, West Germanic, High German, German]}
+  dutch:         {name: オランダ語,     code: nl,  label: 蘭訳, lineage: [Indo-European, Germanic, West Germanic, Low Franconian, Dutch]}
+  latin:         {name: ラテン語,       code: la,  label: 羅訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin]}
+  french:        {name: フランス語,     code: fr,  label: 仏訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Western Romance, Gallo-Romance, French]}
+  italian:       {name: イタリア語,     code: it,  label: 伊訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Italo-Dalmatian, Italian]}
+  spanish:       {name: スペイン語,     code: es,  label: 西訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Western Romance, Ibero-Romance, Spanish]}
+  portuguese:    {name: ポルトガル語,   code: pt,  label: 葡訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Western Romance, Ibero-Romance, Portuguese]}
+  catalan:       {name: カタルーニャ語, code: ca,  label: カタルーニャ語訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Western Romance, Occitano-Romance, Catalan]}
+  romanian:      {name: ルーマニア語,   code: ro,  label: ルーマニア語訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Eastern Romance, Romanian]}
+  ancient_greek: {name: 古代ギリシア語, code: grc, label: 古典希訳, lineage: [Indo-European, Hellenic, Greek, Ancient Greek]}
+  greek:         {name: 現代ギリシア語, code: el,  label: 希訳, lineage: [Indo-European, Hellenic, Greek, Modern Greek]}
+  russian:       {name: ロシア語,       code: ru,  label: 露訳, lineage: [Indo-European, Balto-Slavic, Slavic, East Slavic, Russian]}
+  chinese:       {name: 中国語,         code: zh,  label: 中訳, lineage: [Sino-Tibetan, Sinitic, Mandarin]}
+  korean:        {name: 韓国語,         code: ko,  label: 韓訳, lineage: [Koreanic, Korean]}
+
+# Ethnologue 語彙類似度（出典: https://en.wikipedia.org/wiki/Lexical_similarity ）
+lexical_similarity:
+  - [italian, spanish, 0.82]
+  - [italian, portuguese, 0.80]
+  - [italian, french, 0.89]
+  - [italian, romanian, 0.77]
+  - [italian, catalan, 0.87]
+  - [spanish, portuguese, 0.89]
+  - [spanish, french, 0.75]
+  - [spanish, romanian, 0.71]
+  - [spanish, catalan, 0.85]
+  - [portuguese, french, 0.75]
+  - [portuguese, romanian, 0.72]
+  - [portuguese, catalan, 0.85]
+  - [portuguese, english, 0.20]
+  - [french, romanian, 0.75]
+  - [french, english, 0.27]
+  - [french, german, 0.29]
+  - [romanian, catalan, 0.73]
+  - [romanian, english, 0.25]
+  - [english, german, 0.60]
+  - [english, russian, 0.24]

@@ -1,0 +1,68 @@
+# ===========================================================================
+#  Babel-Distillery — global settings
+#  環境変数（.env）が設定されている場合はそちらが優先されます。
+# ===========================================================================
+
+vault:
+  # Obsidian Vault のルート。環境変数 VAULT_ROOT_PATH が優先。
+  root_path: ""
+  texts_dir: 10_Texts
+  roots_dir: 20_Roots
+  grammar_dir: 30_Grammar
+  words_dir: 40_Words       # 単語ノート（言語別）。新出単語の記録と確認テストの出題元
+  tests_dir: 50_Tests       # 確認テスト（言語別）
+  # ノート内で使う見出し（追記位置の検出にも使用）
+  headings:
+    root_examples: 派生語・登場例
+    grammar_overview: 概要
+    grammar_examples: 用例リスト
+    grammar_memo: "💡 構文・文法メモ"
+    word_occurrences: 出現      # 単語ノート: 本文中の出現（語形・意味・例文）
+    test_log: 記録              # 確認テストのノート: 受験の記録
+  date_format: "%Y-%m-%d"
+
+llm:
+  # 既定プロバイダ。環境変数 LLM_PROVIDER が優先。
+  default_provider: openai
+  temperature: 0.2          # OpenAI 互換プロバイダのみ（Claude はサンプリング指定不可）
+  effort: high              # Claude のみ: low | medium | high | xhigh | max
+  timeout_seconds: 120
+  max_retries: 2
+  providers:
+    anthropic:
+      kind: anthropic       # 公式 anthropic SDK で呼び出す
+      label: Anthropic Claude
+      base_url: ""          # 空欄 = 既定の https://api.anthropic.com
+      api_key_env: ANTHROPIC_API_KEY
+      default_model: claude-opus-5-5
+      models: [claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5, claude-fable-5-2]
+    openai:
+      label: OpenAI API
+      base_url: https://api.openai.com/v1
+      api_key_env: OPENAI_API_KEY
+      default_model: gpt-4.1-mini
+      models: [gpt-4.1-mini, gpt-4.1, gpt-4o, gpt-4o-mini]
+    gemini:
+      label: Google Gemini (OpenAI互換)
+      base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+      api_key_env: GEMINI_API_KEY
+      default_model: gemini-2.5-flash
+      models: [gemini-2.5-flash, gemini-2.5-pro]
+    ollama:
+      label: Ollama (ローカル)
+      base_url: http://localhost:11434/v1
+      api_key_env: OLLAMA_API_KEY
+      fallback_api_key: ollama
+      default_model: qwen2.5:14b
+      models: [qwen2.5:14b, llama3.1:8b, gemma2:9b]
+
+quiz:
+  # 新出単語がこの数たまるごとに確認テストを作る
+  batch_size: 10
+  # 1 回のテストに入れる穴埋め文の数（各方向）
+  sentences: 5
+
+ui:
+  default_language: latin
+  # 原文の最大文字数（長すぎる入力でのタイムアウト防止）
+  max_input_chars: 4000
