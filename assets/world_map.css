@@ -1,0 +1,54 @@
+/* Babel-Distillery — ホーム画面の点描世界地図 */
+.wm {
+  position: relative;
+  width: 100%;
+  background: #0a0a0a;
+  overflow: hidden;
+  user-select: none;
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  color: #e8e8e8;
+  font-feature-settings: "palt" 1;
+}
+.wm canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: none; touch-action: pan-y; }
+
+.wm .hud { position: absolute; left: 3.2%; bottom: 7%; pointer-events: none; }
+.wm .hud .k {
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: .2em;
+  text-transform: uppercase; color: #7d7d7d;
+}
+.wm .hud .v { font-size: 46px; font-weight: 300; letter-spacing: -.03em; line-height: 1.05; color: #f5f5f5; margin-top: 2px; }
+.wm .hud .v small { font-size: 19px; font-weight: 300; color: #a8a8a8; margin-left: 3px; letter-spacing: 0; }
+.wm .hud .s { font-size: 11.5px; color: #8e8e8e; margin-top: 5px; }
+
+.wm .legend {
+  position: absolute; right: 3.2%; bottom: 7%; display: flex; align-items: center; gap: 5px; pointer-events: none;
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: .08em; color: #7d7d7d;
+}
+.wm .legend i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.wm .legend span:first-child { margin-right: 3px; }
+.wm .legend span:last-child { margin-left: 3px; }
+
+.wm .tip {
+  position: absolute; left: 0; top: 0; min-width: 236px; max-width: 300px; pointer-events: none;
+  background: rgba(16, 16, 16, .9); border: 1px solid #2e2e2e; padding: 10px 12px 9px;
+  font-size: 12px; line-height: 1.45; color: #dcdcdc; opacity: 0; transition: opacity .16s ease;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.wm .tip.on { opacity: 1; }
+.wm .tip .h { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+.wm .tip .h b { font-size: 14px; font-weight: 500; color: #fff; }
+.wm .tip .h span { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #fff; }
+.wm .tip .bar { height: 2px; background: #2a2a2a; margin: 6px 0 7px; }
+.wm .tip .bar i { display: block; height: 100%; background: #f2f2f2; }
+.wm .tip .r { display: grid; grid-template-columns: 1fr auto 46px; gap: 10px; align-items: center; padding: 3px 0; }
+.wm .tip .n { color: #ececec; }
+.wm .tip .st { font-size: 10.5px; color: #8a8a8a; }
+.wm .tip .p { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; color: #9a9a9a; text-align: right; }
+.wm .tip .g { display: flex; gap: 2px; }
+.wm .tip .g s { position: relative; flex: 1; height: 4px; background: #333; text-decoration: none; }
+.wm .tip .g s i { position: absolute; left: 0; top: 0; bottom: 0; background: #f2f2f2; }
+.wm .tip .more { font-size: 10.5px; color: #777; padding-top: 1px; }
+.wm .tip .f {
+  border-top: 1px solid #2a2a2a; margin-top: 7px; padding-top: 6px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; color: #8a8a8a;
+}

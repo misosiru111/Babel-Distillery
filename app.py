@@ -12,6 +12,7 @@ import uuid
 import pandas as pd
 import streamlit as st
 
+import home_page
 import quiz_page
 from core.config_loader import ConfigError, LanguageConfig, Settings, list_languages, load_settings
 from core.llm_analyzer import AnalysisResult, LLMError, LLMSettings, analyze, list_models, normalize
@@ -151,6 +152,19 @@ details summary p { font-size: .86rem; }
 .score .big { font-size: 2.6rem; font-weight: 300; letter-spacing: -.02em; line-height: 1; }
 .score .of { font-size: 1.1rem; color: var(--mute); }
 .score .brk { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--mute); }
+
+/* ---- home: languages ---- */
+.lgs { border-top: 1px solid var(--line); }
+.lg { display: grid; grid-template-columns: 150px 92px 120px 1fr; gap: 1rem; align-items: baseline; padding: .65rem 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.lg .nm { color: var(--ink); font-weight: 500; }
+.lg .stg { font-size: .84rem; color: var(--ink); }
+.lg .dt { font-size: .82rem; color: var(--ink-2); }
+.lg .dt span { display: block; font-size: .76rem; color: var(--mute); margin-top: .1rem; }
+.lg .gauge { align-self: start; margin-top: .5rem; }
+.gauge { display: flex; gap: 3px; }
+.gauge s { position: relative; flex: 1; height: 5px; background: var(--line); text-decoration: none; }
+.gauge s i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+.st-key-home_world_map { margin-top: .4rem; }
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
@@ -271,8 +285,9 @@ with st.sidebar:
         help="読める言語を、解析する言語に近い順に並べています（数値は類似度。語彙＝Ethnologue の語彙類似度、系統＝系統分類の近さ）",
     )
     with st.expander("学習者プロフィール"):
-        prof_df = pd.DataFrame([{"language": k.language, "level": k.level} for k in profile.known],
-                               columns=["language", "level"])
+        prof_df = pd.DataFrame([{"language": k.language, "level": k.level, "stage": k.stage} for k in profile.known],
+                               columns=["language", "level", "stage"])
+        prof_df["stage"] = prof_df["stage"].astype("Int64")
         prof_edit = st.data_editor(
             prof_df, num_rows="dynamic", hide_index=True, width="stretch", key="profile_editor",
             column_config={
@@ -280,12 +295,17 @@ with st.sidebar:
                     "読める言語", options=[k for k in registry.languages if k != profile.primary],
                     format_func=lambda k: registry.info(k).name, required=True),
                 "level": st.column_config.TextColumn("レベル", help="副訳の難しさの目安（例: TOEIC 700 程度）"),
+                "stage": st.column_config.NumberColumn(
+                    "段階", min_value=0, max_value=5, step=1, format="%d",
+                    help="自己申告の段階（0〜5）。ホーム画面の地図で、確認テストの結果がたまるまでの到達度の目安になる。"
+                         "コア語彙の 1/16・1/8・1/4・1/2・全部を知っていれば段階 1〜5（英語で TOEIC 700 程度なら 4 前後）"),
             },
         )
         max_subs = st.number_input("副訳の最大数", 0, 5, profile.max_subs)
         if st.button("プロフィールを保存", width="stretch"):
             profile.known = [
-                KnownLanguage(language=str(r["language"]), level="" if pd.isna(r.get("level")) else str(r["level"]))
+                KnownLanguage(language=str(r["language"]), level="" if pd.isna(r.get("level")) else str(r["level"]),
+                              stage=None if pd.isna(r.get("stage")) else max(0, min(5, int(r["stage"]))))
                 for r in prof_edit.to_dict("records") if isinstance(r.get("language"), str) and r["language"]
             ]
             profile.max_subs = int(max_subs)
@@ -426,9 +446,19 @@ st.markdown(
     unsafe_allow_html=True,
 )
 app_mode = st.segmented_control(
-    "モード", ["analyze", "quiz"], default="analyze", required=True, key="app_mode",
-    format_func={"analyze": "解析", "quiz": "確認テスト"}.get, label_visibility="collapsed",
+    "モード", ["home", "analyze", "quiz"], default="home", required=True, key="app_mode",
+    format_func={"home": "ホーム", "analyze": "解析", "quiz": "確認テスト"}.get, label_visibility="collapsed",
 )
+if app_mode == "home":
+    if ss.flash:
+        kind, msg = ss.flash
+        getattr(st, kind)(msg)
+        ss.flash = None
+    home_page.render(
+        settings=settings, registry=registry, profile=profile, languages=languages,
+        vault_root=vault_root, vault_ok=vault_ok, vocab_state=vocab_state,
+    )
+    st.stop()
 if app_mode == "quiz":
     if ss.flash:
         kind, msg = ss.flash

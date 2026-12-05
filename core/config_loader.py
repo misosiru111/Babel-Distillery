@@ -104,6 +104,8 @@ class LanguageConfig(BaseModel):
     # 確認テスト用: 見出し語の書き方（辞書の慣習）と、採点で同一視する綴り（例: [j, i]）
     dictionary_entry: str = ""
     answer_equivalents: list[list[str]] = Field(default_factory=list)
+    # ホーム画面の地図用: コア語彙リスト（よく使われる順の基本語。プロジェクトからの相対パス）
+    core_vocab: str = ""
 
     @model_validator(mode="after")
     def _check(self) -> "LanguageConfig":

@@ -38,6 +38,9 @@ root_cognates:
 dictionary_entry: >-
   原形のみ（例: carry, give up）。品詞は付けない。
 
+# ホーム画面の地図用のコア語彙リスト（New General Service List 1.2、約2800語）
+core_vocab: data/core_vocab/english.tsv
+
 parts_of_speech: [名詞, 代名詞, 動詞, 句動詞, 形容詞, 副詞, 前置詞, 接続詞, 冠詞, 助動詞, 間投詞]
 
 system_prompt: |

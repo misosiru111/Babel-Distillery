@@ -30,6 +30,7 @@ class LangInfo:
 class KnownLanguage:
     language: str
     level: str = ""
+    stage: int | None = None  # 自己申告の段階（0〜5）。ホーム画面の地図の下限になる
 
 
 @dataclass
@@ -106,6 +107,13 @@ def load_registry() -> Registry:
     return Registry(langs, lexical)
 
 
+def _stage(v) -> int | None:
+    try:
+        return None if v is None or v == "" else max(0, min(5, int(v)))
+    except (TypeError, ValueError):
+        return None
+
+
 def load_profile() -> Profile:
     path = PROFILE_PATH if PROFILE_PATH.exists() else PROFILE_EXAMPLE_PATH
     if not path.exists():
@@ -114,7 +122,8 @@ def load_profile() -> Profile:
     known = []
     for k in data.get("known_languages") or []:
         if isinstance(k, dict) and k.get("language"):
-            known.append(KnownLanguage(language=str(k["language"]), level=str(k.get("level") or "")))
+            known.append(KnownLanguage(language=str(k["language"]), level=str(k.get("level") or ""),
+                                       stage=_stage(k.get("stage"))))
         elif isinstance(k, str):
             known.append(KnownLanguage(language=k))
     try:
@@ -132,6 +141,8 @@ _PROFILE_HEADER = """\
 #    known_languages  : すでに読める言語。解析する言語に近い順に副訳として表示される
 #                       level は副訳の難しさの目安になり、その言語の文章を解析するときは
 #                       「このレベルで未知の語」だけを新出単語として拾う基準にもなる
+#                       stage は自己申告の段階（0〜5）。ホーム画面の地図で、確認テストの結果が
+#                       まだ少ない言語の到達度の下限になる
 #    max_sub_translations: 副訳の最大数
 #  サイドバーの「学習者プロフィール」からも編集できます。
 # ===========================================================================
@@ -142,7 +153,10 @@ _PROFILE_HEADER = """\
 def save_profile(p: Profile, path: Path = PROFILE_PATH) -> None:
     body = {
         "primary": p.primary,
-        "known_languages": [{"language": k.language, "level": k.level} for k in p.known if k.language],
+        "known_languages": [
+            {"language": k.language, "level": k.level, **({"stage": k.stage} if k.stage is not None else {})}
+            for k in p.known if k.language
+        ],
         "max_sub_translations": p.max_subs,
     }
     text = _PROFILE_HEADER + yaml.safe_dump(body, allow_unicode=True, sort_keys=False, width=1000)

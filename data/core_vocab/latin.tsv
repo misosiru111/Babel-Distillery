@@ -1,0 +1,1002 @@
+# Latin Core Vocabulary — Dickinson College Commentaries (Christopher Francese et al.)
+# https://dcc.dickinson.edu/latin-core-list1
+# License: CC BY-SA (Dickinson College Commentaries publishes its content under Creative Commons BY-SA)
+# Derived for Babel-Distillery: headwords, frequency ranks and parts of speech only (definitions omitted).
+rank	headword	lemmas	pos
+1	et	et	Conjunction
+2	sum esse fuī futūrum	sum	Verb: Irregular
+3	quī quae quod	quī	Pronoun
+4	que	que|-que	Conjunction
+5	in	in	Preposition
+6	nōn	nōn	Adverb
+7	hic haec hoc	hic	Pronoun
+8	ille illa illud	ille	Pronoun
+9	tū tuī tibi tē	tū	Pronoun
+10	cum	cum	Preposition
+11	ego meī mihi mē	ego	Pronoun
+13	is ea id	is	Pronoun
+14	ad	ad	Preposition
+15	ut, utī	ut|utī	Adverb
+16	sī	sī	Conjunction
+17	sui sibi sē/sēsē	sui	Pronoun
+18	omnis -e	omnis	Adjective: 3rd Declension
+19	nec	nec	Conjunction
+20	sed	sed	Conjunction
+21	ā ab abs	ā|ab|abs	Preposition
+22	ipse ipsa ipsum	ipse	Pronoun
+23	possum posse potuī	possum	Verb: Irregular
+24	aut	aut	Conjunction
+25	māgnus -a -um	māgnus	Adjective: 1st and 2nd Declension
+26	ex, ē	ex|ē	Preposition
+27	suus -a -um	suus	Adjective: 1st and 2nd Declension
+28	dō dare dedī datum	dō	Verb: 1st Conjugation
+29	quam	quam	Adverb
+30	per	per	Preposition
+31	videō vidēre vīdī vīsum	videō	Verb: 2nd Conjugation
+32	faciō facere fēcī factum	faciō	Verb: 3rd Conjugation -iō
+33	dīcō dīcere dīxī dictum	dīcō	Verb: 3rd Conjugation -ō
+34	iam	iam	Adverb
+35	atque	atque	Conjunction
+36	ac	ac	Conjunction
+37	alius -a -ud	alius	Adjective: 1st and 2nd Declension
+38	rēs reī f.	rēs	Noun: 5th Declension
+39	habeō habēre habuī habitum	habeō	Verb: 2nd Conjugation
+40	animus -ī m.	animus	Noun: 2nd Declension
+41	meus -a -um	meus	Pronoun
+42	deus -ī m.; dea -ae f.	deus|dea	Noun: 2nd Declension
+43	multus -a -um	multus	Adjective: 1st and 2nd Declension
+44	tuus -a -um	tuus	Adjective: 1st and 2nd Declension
+45	ferō ferre tulī lātum	ferō	Verb: Irregular
+46	dē	dē	Preposition
+47	nē	nē	Conjunction
+48	manus -ūs f.	manus	Noun: 4th Declension
+49	nūllus -a -um	nūllus	Adjective: 1st and 2nd Declension
+50	nunc	nunc	Adverb
+51	nōs nostrum/nostrī nōbīs nōs	nōs	Pronoun
+52	noster nostra nostrum	noster	Adjective: 1st and 2nd Declension
+53	ūnus -a -um	ūnus	Adjective: 1st and 2nd Declension
+54	diēs diēī m./f.	diēs	Noun: 5th Declension
+55	nihil, nīl	nihil	Noun: Indeclinable
+56	tum or tunc	tum|tunc	Adverb
+57	enim	enim	Conjunction
+58	tamen	tamen	Conjunction
+59	īdem eadem idem	īdem	Pronoun
+60	rēx rēgis m.	rēx	Noun: 3rd Declension
+61	nam or namque	nam|namque	Conjunction
+62	locus -ī m.	locus	Noun: 2nd Declension
+63	veniō venīre vēnī ventum	veniō	Verb: 4th Conjugation
+64	inter	inter	Preposition
+65	pars partis f.	pars	Noun: 3rd Declension
+66	volō velle voluī	volō	Verb: Irregular
+67	etiam	etiam	Adverb
+68	bonus -a -um	bonus	Adjective: 1st and 2nd Declension
+69	agō agere ēgī āctum	agō	Verb: 3rd Conjugation -ō
+70	terra -ae f.	terra	Noun: 1st Declension
+71	pater patris m.	pater	Noun: 3rd Declension
+72	neque	neque	Conjunction
+73	domus -ūs f.	domus	Noun: 4th Declension
+74	at	at	Conjunction
+75	corpus corporis n.	corpus	Noun: 3rd Declension
+76	quoque	quoque	Conjunction
+77	aliquis -quae -quod	aliquis	Pronoun
+78	tōtus -a -um	tōtus	Adjective: 1st and 2nd Declension
+79	sīc	sīc	Adverb
+80	hīc	hīc	Adverb
+81	iste ista istud	iste	Pronoun
+82	urbs urbis f.	urbs	Noun: 3rd Declension
+83	petō petere petīvī petītum	petō	Verb: 3rd Conjugation -ō
+84	iubeō iubēre iussī iussum	iubeō	Verb: 2nd Conjugation
+85	vir virī m.	vir	Noun: 2nd Declension
+86	bellum -ī n.	bellum	Noun: 2nd Declension
+87	vīta -ae f.	vīta	Noun: 1st Declension
+88	homō hominis m.	homō	Noun: 3rd Declension
+89	tempus -oris n.	tempus	Noun: 3rd Declension
+90	magis	magis	Adverb
+91	prīmus -a -um	prīmus	Adjective: 1st and 2nd Declension
+92	ubi	ubi	Adverb
+93	hostis -is m./f.	hostis	Noun: 3rd Declension
+94	an	an	Conjunction
+95	mors mortis f.	mors	Noun: 3rd Declension
+96	tam	tam	Adverb
+97	eō īre iī/īvī itum	eō	Verb: Irregular
+98	arma -ōrum n. pl.	arma	Noun: 2nd Declension
+99	superus -a -um	superus	Adjective: 1st and 2nd Declension
+100	nisi, nī	nisi|nī	Conjunction
+101	vincō vincere vīcī victum	vincō	Verb: 3rd Conjugation -ō
+102	pōnō pōnere posuī positum	pōnō	Verb: 3rd Conjugation -ō
+103	dum	dum	Conjunction
+104	sine	sine	Preposition
+105	tantus -a -um	tantus	Adjective: 1st and 2nd Declension
+106	teneō -ēre -uī tentum	teneō	Verb: 2nd Conjugation
+107	causa -ae f.	causa	Noun: 1st Declension
+108	sequor sequī secūtus sum	sequor	Verb: Deponent
+109	crēdō crēdere crēdidī crēditum	crēdō	Verb: 3rd Conjugation -ō
+110	accipiō -cipere -cēpī -ceptum	accipiō	Verb: 3rd Conjugation -iō
+111	virtūs -ūtis f.	virtūs	Noun: 3rd Declension
+112	ante	ante	Preposition
+113	quaerō -rere -sīvī -sītum	quaerō	Verb: 3rd Conjugation -ō
+114	mittō mittere mīsī missum	mittō	Verb: 3rd Conjugation -ō
+115	vīs f.	vīs	Noun: 3rd Declension
+116	amor -ōris m.	amor	Noun: 3rd Declension
+117	caelum -ī n.	caelum	Noun: 2nd Declension
+118	sub	sub	Preposition
+119	nox noctis f.	nox	Noun: 3rd Declension
+120	ita	ita	Adverb
+121	rēgnum -ī n.	rēgnum	Noun: 2nd Declension
+122	populus -ī m.	populus	Noun: 2nd Declension
+123	autem	autem	Conjunction
+124	caput capitis n.	caput	Noun: 3rd Declension
+125	mare -is n.	mare	Noun: 3rd Declension
+126	quīdam quaedam quoddam	quīdam	Pronoun
+127	māter mātris f.	māter	Noun: 3rd Declension
+128	prō	prō	Preposition
+129	quisquis quidquid	quisquis	Pronoun
+130	vōs	vōs	Pronoun
+131	capiō capere cēpī captum	capiō	Verb: 3rd Conjugation -iō
+132	quia	quia	Conjunction
+133	dūcō dūcere dūxī ductum	dūcō	Verb: 3rd Conjugation -ō
+134	ergō	ergō	Conjunction
+135	nōmen -inis n.	nōmen	Noun: 3rd Declension
+136	quidem	quidem	Adverb
+137	miser misera miserum	miser	Adjective: 1st and 2nd Declension
+138	fortūna -ae f.	fortūna	Noun: 1st Declension
+139	novus -a -um	novus	Adjective: 1st and 2nd Declension
+140	gravis -e	gravis	Adjective: 3rd Declension
+141	vel	vel	Conjunction
+142	longus -a -um	longus	Adjective: 1st and 2nd Declension
+143	parvus -a -um	parvus	Adjective: 1st and 2nd Declension
+144	relinquō -linquere -līquī -lictum	relinquō	Verb: 3rd Conjugation -ō
+145	saepe	saepe	Adverb
+146	fīō fierī factus sum	fīō	Verb: Irregular
+147	ōs ōris n.	ōs	Noun: 3rd Declension
+148	alter altera alterum	alter	Adjective: 1st and 2nd Declension
+149	semper	semper	Adverb
+150	deinde/dein	deinde|dein	Adverb
+151	ignis -is m.	ignis	Noun: 3rd Declension
+152	modo	modo	Adverb
+153	timeō -ēre -uī	timeō	Verb: 2nd Conjugation
+154	scelus -eris n.	scelus	Noun: 3rd Declension
+155	dēbeō dēbēre dēbuī dēbitum	dēbeō	Verb: 2nd Conjugation
+156	vīvō vīvere vīxī vīctum	vīvō	Verb: 3rd Conjugation -ō
+157	fātum -ī n.	fātum	Noun: 2nd Declension
+158	vocō -āre	vocō	Verb: 1st Conjugation
+159	altus -a -um	altus	Adjective: 1st and 2nd Declension
+160	parō -āre	parō	Verb: 1st Conjugation
+161	mīles -itis m.	mīles	Noun: 3rd Declension
+162	medius -a -um	medius	Adjective: 1st and 2nd Declension
+163	inquam, inquis, inquit, inquiunt:	inquam	Verb: Irregular
+164	post	post	Preposition
+165	audiō -īre -īvī/-iī -ītum	audiō	Verb: 4th Conjugation
+166	putō -āre	putō	Verb: 1st Conjugation
+167	annus -ī m.	annus	Noun: 2nd Declension
+168	stō stāre stetī statum	stō	Verb: 1st Conjugation
+169	vōx vōcis f.	vōx	Noun: 3rd Declension
+170	genus generis n.	genus	Noun: 3rd Declension
+171	referō referre rettulī relātum	referō	Verb: Irregular
+172	sciō -īre -īvī/-iī -ītum	sciō	Verb: 4th Conjugation
+173	mēns mentis f.	mēns	Noun: 3rd Declension
+174	reddō -dere -didī -ditum	reddō	Verb: 3rd Conjugation -ō
+175	licet licēre licuit licitum est	licet	Verb: Impersonal
+176	sōlus -a -um	sōlus	Adjective: 1st and 2nd Declension
+177	fugiō fugere fūgī fugitum	fugiō	Verb: 3rd Conjugation -iō
+178	ūllus -a -um	ūllus	Adjective: 1st and 2nd Declension
+179	nēmō	nēmō	Pronoun
+180	nātūra -ae f.	nātūra	Noun: 1st Declension
+181	mōs mōris m.	mōs	Noun: 3rd Declension
+182	beneficium -ī n.	beneficium	Noun: 2nd Declension
+183	pectus -oris n.	pectus	Noun: 3rd Declension
+184	fidēs -eī f.	fidēs	Noun: 5th Declension
+185	patior patī passus sum	patior	Verb: Deponent
+186	cūra -ae f.	cūra	Noun: 1st Declension
+187	īra irae f.	īra	Noun: 1st Declension
+188	verbum -ī n.	verbum	Noun: 2nd Declension
+189	prope	prope	Preposition
+190	parēns -ntis m./f.	parēns	Noun: 3rd Declension
+191	puer puerī m.	puer	Noun: 2nd Declension
+192	moveō -ēre mōvī mōtum	moveō	Verb: 2nd Conjugation
+193	dolor -ōris m.	dolor	Noun: 3rd Declension
+194	gēns gentis f.	gēns	Noun: 3rd Declension
+195	modus -ī m.	modus	Noun: 2nd Declension
+196	via -ae f.	via	Noun: 1st Declension
+197	quisque quaeque quidque	quisque	Pronoun
+198	amīcus -a -um	amīcus	Adjective: 1st and 2nd Declension
+199	pēs pedis m.	pēs	Noun: 3rd Declension
+200	imperium -ī n.	imperium	Noun: 2nd Declension
+201	labor -ōris m.	labor	Noun: 3rd Declension
+202	ingēns ingentis	ingēns	Adjective: 3rd Declension
+203	tālis tāle	tālis	Adjective: 3rd Declension
+204	parum	parum	Adverb
+205	apud	apud	Preposition
+206	oculus -ī m.	oculus	Noun: 2nd Declension
+207	unda -ae f.	unda	Noun: 1st Declension
+208	itaque	itaque	Conjunction
+209	vultus -ūs m.	vultus	Noun: 4th Declension
+210	cadō cadere cecidī cāsum	cadō	Verb: 3rd Conjugation -ō
+211	nātus -ī m.	nātus	Noun: 2nd Declension
+212	quis quid	quis	Pronoun
+213	trahō trahere trāxī trāctum	trahō	Verb: 3rd Conjugation -ō
+214	sanguis -inis m.	sanguis	Noun: 3rd Declension
+215	metus -ūs m.	metus	Noun: 4th Declension
+216	tantum, tantummodo	tantum|tantummodo	Adverb
+217	cōnsilium -ī n.	cōnsilium	Noun: 2nd Declension
+218	coniunx coniugis m./f.	coniunx	Noun: 3rd Declension
+219	amō -āre	amō	Verb: 1st Conjugation
+220	levis -e	levis	Adjective: 3rd Declension
+221	duo duae duo	duo	Adjective: Numeral
+222	ferus -a -um	ferus	Adjective: 1st and 2nd Declension
+223	poena -ae f.	poena	Noun: 1st Declension
+224	castrum -ī n.	castrum	Noun: 2nd Declension
+225	frāter frātris m.	frāter	Noun: 3rd Declension
+226	haud	haud	Adverb
+227	malus -a -um	malus	Adjective: 1st and 2nd Declension
+228	iaceō iacēre iacuī	iaceō	Verb: 2nd Conjugation
+229	līber lībera līberum	līber	Adjective: 1st and 2nd Declension
+230	iter itineris n.	iter	Noun: 3rd Declension
+231	ferrum -ī n.	ferrum	Noun: 2nd Declension
+232	spēs speī f.	spēs	Noun: 5th Declension
+233	puella -ae f.	puella	Noun: 1st Declension
+234	silva -ae f.	silva	Noun: 1st Declension
+235	bene	bene	Adverb
+236	fīnis -is m.	fīnis	Noun: 3rd Declension
+237	gerō gerere gessī gestum	gerō	Verb: 3rd Conjugation -ō
+238	ne (enclitic)	ne|-ne	Adverb
+239	dux ducis m./f.	dux	Noun: 3rd Declension
+240	premō premere pressī pressum	premō	Verb: 3rd Conjugation -ō
+241	dominus -ī m.; domina -ae f.	dominus|domina	Noun: 2nd Declension
+242	mōns montis m.	mōns	Noun: 3rd Declension
+243	uterque utraque utrumque	uterque|utraque|utrumque	Conjunction
+244	saevus -a -um	saevus	Adjective: 1st and 2nd Declension
+245	lītus -oris n.	lītus	Noun: 3rd Declension
+246	soleō -ēre -uī -itum	soleō	Verb: 2nd Conjugation
+247	mīlle (pl.) mīlia	mīlle	Adjective: Numeral
+248	equus -ī m.	equus	Noun: 2nd Declension
+249	dūrus -a -um	dūrus	Adjective: 1st and 2nd Declension
+250	cōgō cōgere coēgī coāctum	cōgō	Verb: 3rd Conjugation -ō
+251	numquam	numquam	Adverb
+252	prīmum	prīmum	Adverb
+253	morior morī mortuus sum	morior	Verb: Deponent
+254	carmen -inis n.	carmen	Noun: 3rd Declension
+255	tēlum -ī n.	tēlum	Noun: 2nd Declension
+256	ratiō -ōnis f.	ratiō	Noun: 3rd Declension
+257	umbra -ae f.	umbra	Noun: 1st Declension
+258	ars artis f.	ars	Noun: 3rd Declension
+259	tot	tot	Adverb
+260	dexter -tra -trum	dexter	Adjective: 1st and 2nd Declension
+261	sīgnum -ī n.	sīgnum	Noun: 2nd Declension
+262	laetus -a -um	laetus	Adjective: 1st and 2nd Declension
+263	quālis -e	quālis	Pronoun
+264	lēx lēgis f.	lēx	Noun: 3rd Declension
+265	perīculum -ī n.	perīculum	Noun: 2nd Declension
+266	nāscor nāscī nātus sum	nāscor	Verb: Deponent
+267	exercitus -ūs m.	exercitus	Noun: 4th Declension
+268	pereō -īre -iī -itum	pereō	Verb: Irregular
+269	ventus -ī m.	ventus	Noun: 2nd Declension
+270	audeō audēre ausus sum	audeō	Verb: 2nd Conjugation
+271	contrā	contrā	Preposition
+272	aqua -ae f.	aqua	Noun: 1st Declension
+273	rapiō rapere rapuī raptum	rapiō	Verb: 3rd Conjugation -iō
+274	simul	simul	Adverb
+275	trīstis -e	trīstis	Adjective: 3rd Declension
+276	mūnus mūneris n.	mūnus	Noun: 3rd Declension
+277	iuvenis -is m.	iuvenis	Noun: 3rd Declension
+278	fāma -ae f.	fāma	Noun: 1st Declension
+279	adsum adesse affuī	adsum	Verb: Irregular
+280	quisquam quicquam/quidquam	quisquam	Pronoun
+280	vērō	vērō	Adverb
+281	pār paris	pār	Adjective: 3rd Declension
+282	vester vestra vestrum	vester	Adjective: 1st and 2nd Declension
+283	flūmen -inis n.	flūmen	Noun: 3rd Declension
+284	quīcumque quaecumque quodcumque	quīcumque	Pronoun
+285	certus -a -um	certus	Adjective: 1st and 2nd Declension
+286	fortis -e	fortis	Adjective: 3rd Declension
+287	placeō placēre placuī placitum	placeō	Verb: 2nd Conjugation
+288	vertō vertere vertī versum	vertō	Verb: 3rd Conjugation -ō
+289	servō -āre	servō	Verb: 1st Conjugation
+290	honor -ōris m.	honor	Noun: 3rd Declension
+291	dīgnus -a -um	dīgnus	Adjective: 1st and 2nd Declension
+292	cūnctus -a -um	cūnctus	Adjective: 1st and 2nd Declension
+293	tollō tollere sustulī sublātum	tollō	Verb: Irregular
+294	negō -āre	negō	Verb: 1st Conjugation
+295	vetus veteris	vetus	Adjective: 3rd Declension
+296	eques equitis m.	eques	Noun: 3rd Declension
+297	trādō -dere -didī -ditum	trādō	Verb: 3rd Conjugation -ō
+298	flamma -ae f.	flamma	Noun: 1st Declension
+299	lūx lūcis f.	lūx	Noun: 3rd Declension
+300	unde	unde	Adverb
+301	redeō -īre -iī -itum	redeō	Verb: Irregular
+302	sentiō sentīre sēnsī sēnsum	sentiō	Verb: 4th Conjugation
+303	aurum -ī n.	aurum	Noun: 2nd Declension
+304	cēdō cēdere cessī cessum	cēdō	Verb: 3rd Conjugation -ō
+305	quō	quō	Adverb
+306	saxum -ī n.	saxum	Noun: 2nd Declension
+307	ve	ve|-ve	Conjunction
+308	aetās -tātis f.	aetās	Noun: 3rd Declension
+309	fēlīx -īcis	fēlīx	Adjective: 3rd Declension
+310	loquor loquī locūtus sum	loquor	Verb: Deponent
+311	quantus -a -um	quantus	Pronoun
+312	coepī coepisse coeptus	coepī	Verb: Irregular
+313	igitur	igitur	Conjunction
+314	iūs iūris n.	iūs	Noun: 3rd Declension
+315	mūtō -āre	mūtō	Verb: 1st Conjugation
+316	inveniō -venīre -vēnī -ventum	inveniō	Verb: 4th Conjugation
+317	prīnceps -cipis	prīnceps	Adjective: 3rd Declension
+318	ops opis f.	ops	Noun: 3rd Declension
+319	recipiō -cipere -cēpī -ceptum	recipiō	Verb: 3rd Conjugation -iō
+320	sōl sōlis m.	sōl	Noun: 3rd Declension
+321	cōnsul -ulis m.	cōnsul	Noun: 3rd Declension
+322	orbis -is m.	orbis	Noun: 3rd Declension
+323	turba -ae f.	turba	Noun: 1st Declension
+324	ager agrī m.	ager	Noun: 2nd Declension
+325	solvō solvere solvī solūtum	solvō	Verb: 3rd Conjugation -ō
+326	vitium -ī n.	vitium	Noun: 2nd Declension
+327	vulnus -eris n.	vulnus	Noun: 3rd Declension
+328	inde	inde	Adverb
+329	senātus -ūs m.	senātus	Noun: 4th Declension
+330	ūtor ūtī ūsus sum	ūtor	Verb: Deponent
+331	cōpia -ae f.	cōpia	Noun: 1st Declension
+332	opus operis n.	opus	Noun: 3rd Declension
+333	colō colere coluī cultum	colō	Verb: 3rd Conjugation -ō
+334	vōtum -ī n.	vōtum	Noun: 2nd Declension
+335	iugum -ī n.	iugum	Noun: 2nd Declension
+336	quā	quā	Pronoun
+337	tellus tellūris f.	tellus	Noun: 3rd Declension
+338	numerus -ī m.	numerus	Noun: 2nd Declension
+339	cōgnōscō -gnōscere -gnōvī -gnitum	cōgnōscō	Verb: 3rd Conjugation -ō
+340	victor -ōris m.	victor	Noun: 3rd Declension
+341	satis, sat	satis|sat	Adverb
+342	patria -ae f.	patria	Noun: 1st Declension
+343	seu	seu	Conjunction
+344	cāsus -ūs m.	cāsus	Noun: 4th Declension
+345	frangō frangere frēgī frāctum	frangō	Verb: 3rd Conjugation -ō
+346	cīvitās -ātis f.	cīvitās	Noun: 3rd Declension
+347	nōscō nōscere nōvī nōtum	nōscō	Verb: 3rd Conjugation -ō
+348	proelium -ī n.	proelium	Noun: 2nd Declension
+349	ēripiō -ripere -ripuī -reptum	ēripiō	Verb: 3rd Conjugation -iō
+350	mundus -ī m.	mundus	Noun: 2nd Declension
+351	cursus -ūs m.	cursus	Noun: 4th Declension
+352	vix	vix	Adverb
+353	nāvis -is f.	nāvis	Noun: 3rd Declension
+354	lacrima -ae f.	lacrima	Noun: 1st Declension
+355	hūmānus -a -um	hūmānus	Adjective: 1st and 2nd Declension
+356	mollis -e	mollis	Adjective: 3rd Declension
+357	maneō manēre mānsī mānsum	maneō	Verb: 2nd Conjugation
+358	āgmen -minis n.	āgmen	Noun: 3rd Declension
+359	sīdus -eris n.	sīdus	Noun: 3rd Declension
+360	glōria -ae f.	glōria	Noun: 1st Declension
+361	diū:	diū	Adverb
+362	sīve	sīve	Conjunction
+363	tamquam	tamquam	Adverb
+364	fuga -ae f.	fuga	Noun: 1st Declension
+365	tūtus -a -um	tūtus	Adjective: 1st and 2nd Declension
+366	auris -is f.	auris	Noun: 3rd Declension
+367	aliēnus -a -um	aliēnus	Adjective: 1st and 2nd Declension
+368	hūc	hūc	Adverb
+369	taceō -ēre -uī -itum	taceō	Verb: 2nd Conjugation
+370	legiō -ōnis f.	legiō	Noun: 3rd Declension
+371	ostendō ostendere ostendī ostentum	ostendō	Verb: 3rd Conjugation -ō
+372	socius -a -um	socius	Adjective: 1st and 2nd Declension
+373	prōsum prodesse profuī	prōsum	Verb: Irregular
+374	āra -ae f.	āra	Noun: 1st Declension
+375	lūmen luminis n.	lūmen	Noun: 3rd Declension
+376	tegō tegere tēxī tēctum	tegō	Verb: 3rd Conjugation -ō
+377	turpis -e	turpis	Adjective: 3rd Declension
+378	voluptās -ātis f.	voluptās	Noun: 3rd Declension
+379	adhūc	adhūc	Adverb
+380	grātia -ae f.	grātia	Noun: 1st Declension
+381	iniūria -ae f.:	iniūria	Noun: 1st Declension
+382	latus -eris n.	latus	Noun: 3rd Declension
+383	dulcis -e	dulcis	Adjective: 3rd Declension
+384	postquam	postquam	Conjunction
+385	extrēmus -a -um	extrēmus	Adjective: 1st and 2nd Declension
+386	tēctum -ī n.	tēctum	Noun: 2nd Declension
+387	ingenium -ī n.	ingenium	Noun: 2nd Declension
+388	pāx pācis f.	pāx	Noun: 3rd Declension
+389	canō canere cecinī cantum	canō	Verb: 3rd Conjugation -ō
+390	iuvō iuvāre iūvī iūtum	iuvō	Verb: 1st Conjugation
+391	campus -ī m.	campus	Noun: 2nd Declension
+392	claudō claudere clausī clausum	claudō	Verb: 3rd Conjugation -ō
+393	doceō -ēre -uī doctum	doceō	Verb: 2nd Conjugation
+394	excipiō -cipere -cēpī -ceptum	excipiō	Verb: 3rd Conjugation -iō
+395	clārus -a -um	clārus	Adjective: 1st and 2nd Declension
+396	illīc	illīc	Adverb
+397	procul	procul	Adverb
+398	sacer sacra sacrum	sacer	Adjective: 1st and 2nd Declension
+399	mora -ae f.	mora	Noun: 1st Declension
+400	longē	longē	Adverb
+401	super	super	Adverb
+402	errō -āre	errō	Verb: 1st Conjugation
+403	sēdēs -is f.	sēdēs	Noun: 3rd Declension
+404	cūr	cūr	Adverb
+405	coma -ae f.	coma	Noun: 1st Declension
+406	aiō	aiō	Verb: Irregular
+407	gaudeō gaudēre gāvīsus sum	gaudeō	Verb: 2nd Conjugation
+408	beātus -a -um	beātus	Adjective: 1st and 2nd Declension
+409	perveniō -venīre -vēnī -ventum	perveniō	Verb: 4th Conjugation
+410	vērus -a -um	vērus	Adjective: 1st and 2nd Declension
+411	incipiō -cipere -cēpī -ceptum	incipiō	Verb: 3rd Conjugation -iō
+412	parcō parcere pepercī parsum	parcō	Verb: 3rd Conjugation -ō
+413	vestis -is f.	vestis	Noun: 3rd Declension
+414	similis -e	similis	Adjective: 3rd Declension
+415	caedēs -is f.	caedēs	Noun: 3rd Declension
+416	ōrdō -īnis m.	ōrdō	Noun: 3rd Declension
+417	optō -āre	optō	Verb: 1st Conjugation
+418	virgō -inis f.	virgō	Noun: 3rd Declension
+419	legō legere lēgī lēctum	legō	Verb: 3rd Conjugation -ō
+420	aura -ae f.	aura	Noun: 1st Declension
+421	impetus -ūs m.	impetus	Noun: 4th Declension
+422	fōrma -ae f.	fōrma	Noun: 1st Declension
+423	praestō -stāre -stitī -stitum	praestō	Verb: 1st Conjugation
+424	aequor aequoris n.	aequor	Noun: 3rd Declension
+425	misceō miscēre miscuī mixtum	misceō	Verb: 2nd Conjugation
+426	spatium -ī n.	spatium	Noun: 2nd Declension
+427	tandem	tandem	Adverb
+428	īnferus -a -um	īnferus	Adjective: 1st and 2nd Declension
+429	metuō metuere metuī	metuō	Verb: 3rd Conjugation -ō
+430	temptō -āre	temptō	Verb: 1st Conjugation
+431	trānseō -īre -iī -itum	trānseō	Verb: Irregular
+432	ultimus -a -um	ultimus	Adjective: 1st and 2nd Declension
+433	addō -dere -didī -ditum	addō	Verb: 3rd Conjugation -ō
+434	grātus -a -um	grātus	Adjective: 1st and 2nd Declension
+435	laudō -āre	laudō	Verb: 1st Conjugation
+436	nōndum	nōndum	Adverb
+437	impōnō -ere -posuī -positum	impōnō	Verb: 3rd Conjugation -ō
+438	somnus -ī m.	somnus	Noun: 2nd Declension
+439	aciēs -ēī f.	aciēs	Noun: 5th Declension
+440	rūrsus	rūrsus	Adverb
+441	cupiō -ere -īvī -ītum	cupiō	Verb: 3rd Conjugation -iō
+442	exspectō -āre	exspectō	Verb: 1st Conjugation
+443	compōnō -pōnere posuī positum	compōnō	Verb: 3rd Conjugation -ō
+444	laus laudis f.	laus	Noun: 3rd Declension
+445	absum abesse āfuī	absum	Verb: Irregular
+446	ūsus -ūs m.	ūsus	Noun: 4th Declension
+447	velut	velut	Adverb
+448	comes comitis m./f.	comes	Noun: 3rd Declension
+449	ob	ob	Preposition
+450	studium -ī n.	studium	Noun: 2nd Declension
+451	facilis -e	facilis	Adjective: 3rd Declension
+452	nūmen -inis n.	nūmen	Noun: 3rd Declension
+453	sapiēns -ntis	sapiēns	Adjective: 3rd Declension
+454	sūmō sūmere sūmpsī sūmptum	sūmō	Verb: 3rd Conjugation -ō
+455	nōbilis -e	nōbilis	Adjective: 3rd Declension
+456	quīn	quīn	Adverb
+457	fleō flēre flēvī flētum	fleō	Verb: 2nd Conjugation
+458	nōlō nōlle nōluī	nōlō	Verb: Irregular
+459	plēnus -a -um	plēnus	Adjective: 1st and 2nd Declension
+460	adversus (-um)	adversus	Adverb
+461	nemus nemoris n.	nemus	Noun: 3rd Declension
+462	cārus -a -um	cārus	Adjective: 1st and 2nd Declension
+463	dēsum -esse -fuī	dēsum	Verb: Irregular
+464	lēgātus -ī m.	lēgātus	Noun: 2nd Declension
+465	discō -ere didicī	discō	Verb: 3rd Conjugation -ō
+466	furor -ōris m.	furor	Noun: 3rd Declension
+467	amnis -is m.	amnis	Noun: 3rd Declension
+468	arbor arboris f.	arbor	Noun: 3rd Declension
+469	mox	mox	Adverb
+470	eō	eō	Adverb
+471	cīvis -is m./f.	cīvis	Noun: 3rd Declension
+472	occupō -āre	occupō	Verb: 1st Conjugation
+473	spectō -āre	spectō	Verb: 1st Conjugation
+474	tergum -ī n.	tergum	Noun: 2nd Declension
+475	crīmen -inis n.	crīmen	Noun: 3rd Declension
+476	dōnum -ī n.	dōnum	Noun: 2nd Declension
+477	nōtus -a -um	nōtus	Adjective: 1st and 2nd Declension
+478	sinus -ūs m.	sinus	Noun: 4th Declension
+479	faciēs -ēī f.	faciēs	Noun: 5th Declension
+480	rumpō rumpere rūpī ruptum	rumpō	Verb: 3rd Conjugation -ō
+481	membrum -ī n.	membrum	Noun: 2nd Declension
+482	umquam	umquam	Adverb
+483	aspiciō -ere -spēxī -spectum	aspiciō	Verb: 3rd Conjugation -iō
+484	prius or priusquam	prius|priusquam	Adverb
+485	templum -ī n.	templum	Noun: 2nd Declension
+486	āmittō -mittere -mīsī -missum	āmittō	Verb: 3rd Conjugation -ō
+487	pōscō pōscere popōscī	pōscō	Verb: 3rd Conjugation -ō
+488	perdō -dere -didī -ditum	perdō	Verb: 3rd Conjugation -ō
+489	quamvīs	quamvīs	Adverb
+490	tener -era -erum	tener	Adjective: 1st and 2nd Declension
+491	currus -ūs m.	currus	Noun: 4th Declension
+492	precor -ārī	precor	Verb: Deponent
+493	anima -ae f.	anima	Noun: 1st Declension
+494	contingō -tingere -tigī -tactum	contingō	Verb: 3rd Conjugation -ō
+495	lībertās -ātis f.	lībertās	Noun: 3rd Declension
+496	servus -ī m.	servus	Noun: 2nd Declension
+497	soror -ōris f.	soror	Noun: 3rd Declension
+498	fluctus -ūs m	fluctus	Noun: 4th Declension
+499	quīppe	quīppe	Adverb
+500	exigō -igere -ēgī -āctum	exigō	Verb: 3rd Conjugation -ō
+501	fēmina -ae f.	fēmina	Noun: 1st Declension
+502	nimius -a -um	nimius	Adjective: 1st and 2nd Declension
+503	fallō fallere fefellī falsum	fallō	Verb: 3rd Conjugation -ō
+504	mīror mīrārī mīrātus sum	mīror	Verb: Deponent
+505	classis -is f.	classis	Noun: 3rd Declension
+506	sedeō sedēre sēdī sessum	sedeō	Verb: 2nd Conjugation
+507	singulī -ae -a	singulī	Adjective: 1st and 2nd Declension
+508	mūrus -ī m.	mūrus	Noun: 2nd Declension
+509	noceō nocēre nocuī	noceō	Verb: 2nd Conjugation
+510	quoniam	quoniam	Conjunction
+511	fax facis f.	fax	Noun: 3rd Declension
+512	intellegō -legere -lēxī -lēctum:	intellegō	Verb: 3rd Conjugation -ō
+513	iungō iungere iūnxī iūnctum	iungō	Verb: 3rd Conjugation -ō
+514	afferō afferre attulī allātum	afferō	Verb: Irregular
+515	cōgitō -āre	cōgitō	Verb: 1st Conjugation
+516	līmen līminis n.	līmen	Noun: 3rd Declension
+517	pūblicus -a -um	pūblicus	Adjective: 1st and 2nd Declension
+518	queror querī questus sum	queror	Verb: Deponent
+519	exemplum -ī n.	exemplum	Noun: 2nd Declension
+520	prex precis f.	prex	Noun: 3rd Declension
+521	dubitō -āre	dubitō	Verb: 1st Conjugation
+522	odium -ī n.	odium	Noun: 2nd Declension
+523	fundō fundere fūdī fūsum	fundō	Verb: 3rd Conjugation -ō
+524	fūnus fūneris n.	fūnus	Noun: 3rd Declension
+525	nesciō -scīre	nesciō	Verb: 4th Conjugation
+526	prior prius	prior	Adjective: 3rd Declension
+527	ūsque	ūsque	Adverb
+528	dubius -a -um	dubius	Adjective: 1st and 2nd Declension
+529	tendō tendere tetendī tentum	tendō	Verb: 3rd Conjugation -ō
+530	pecūnia -ae f.	pecūnia	Noun: 1st Declension
+531	quemadmodum	quemadmodum	Adverb
+532	spargō spargere sparsī sparsum	spargō	Verb: 3rd Conjugation -ō
+533	trēs tria	trēs	Adjective: Numeral
+534	tangō tangere tetigī tāctum	tangō	Verb: 3rd Conjugation -ō
+535	respondeō -spondēre -spondī -spōnsum	respondeō	Verb: 2nd Conjugation
+536	timor -ōris m.	timor	Noun: 3rd Declension
+537	properō -āre	properō	Verb: 1st Conjugation
+538	subeō -īre -iī -itum	subeō	Verb: Irregular
+539	valeō valēre valuī	valeō	Verb: 2nd Conjugation
+540	condō -dere -didī -ditum	condō	Verb: 3rd Conjugation -ō
+541	nefās n. indecl.	nefās	Noun: Indeclinable
+542	quondam	quondam	Adverb
+543	auxilium -ī n.	auxilium	Noun: 2nd Declension
+544	dēserō -ere dēseruī dēsertum	dēserō	Verb: 3rd Conjugation -ō
+545	nūdus -a -um	nūdus	Adjective: 1st and 2nd Declension
+546	auctor -ōris m.	auctor	Noun: 3rd Declension
+547	animal -ālis n.	animal	Noun: 3rd Declension
+548	decus decoris n.	decus	Noun: 3rd Declension
+549	salūs -ūtis f.	salūs	Noun: 3rd Declension
+550	pateō patēre patuī	pateō	Verb: 2nd Conjugation
+551	rogō -āre	rogō	Verb: 1st Conjugation
+552	uxor uxōris f.	uxor	Noun: 3rd Declension
+553	abeō -īre -iī -itum	abeō	Verb: Irregular
+554	regō regere rēxī rēctum	regō	Verb: 3rd Conjugation -ō
+555	adeō	adeō	Adverb
+556	auferō auferre abstulī ablātum	auferō	Verb: Irregular
+557	quantum	quantum	Adverb
+558	senex -is m.	senex	Noun: 3rd Declension
+559	frōns frontis f.	frōns	Noun: 3rd Declension
+560	propter	propter	Preposition
+561	rēgius -a -um	rēgius	Adjective: 1st and 2nd Declension
+562	currō currere cucurrī cursum	currō	Verb: 3rd Conjugation -ō
+563	pellō pellere pepulī pulsum	pellō	Verb: 3rd Conjugation -ō
+564	dīves dīvitis	dīves	Adjective: 3rd Declension
+565	iūdicō -āre	iūdicō	Verb: 1st Conjugation
+566	pecus -oris n.	pecus	Noun: 3rd Declension
+567	potēns potentis	potēns	Adjective: 3rd Declension
+568	scrībō scrībere scrīpsī scrīptum	scrībō	Verb: 3rd Conjugation -ō
+569	pulcher -chra -chrum	pulcher	Adjective: 1st and 2nd Declension
+570	surgō surgere surrēxī surrēctum	surgō	Verb: 3rd Conjugation -ō
+571	cēterum	cēterum	Adverb
+572	careō -ēre -uī	careō	Verb: 2nd Conjugation
+573	efficiō -ficere -fēcī -fectum	efficiō	Verb: 3rd Conjugation -iō
+574	ōlim	ōlim	Adverb
+575	sermō -ōnis m.	sermō	Noun: 3rd Declension
+576	exerceō -ercēre -ercuī -ercitum	exerceō	Verb: 2nd Conjugation
+577	gradus -ūs m.	gradus	Noun: 4th Declension
+578	agitō -āre	agitō	Verb: 1st Conjugation
+579	forte	forte	Adverb
+580	honestus -a -um	honestus	Adjective: 1st and 2nd Declension
+581	moror morārī morātus sum	moror	Verb: Deponent
+582	praesidium -ī n.	praesidium	Noun: 2nd Declension
+583	sonō sonāre sonuī sonitum	sonō	Verb: 1st Conjugation
+584	praebeō -ēre -uī -itum	praebeō	Verb: 2nd Conjugation
+585	regiō -ōnis f.	regiō	Noun: 3rd Declension
+586	sententia -ae f.	sententia	Noun: 1st Declension
+587	ācer ācris ācre	ācer	Adjective: 3rd Declension
+588	suprā	suprā	Preposition
+589	brevis -e	brevis	Adjective: 3rd Declension
+590	citus -a -um	citus	Adjective: 1st and 2nd Declension
+591	cornu -ūs n.	cornu	Noun: 4th Declension
+592	ingrātus -a -um:	ingrātus	Adjective: 1st and 2nd Declension
+593	moenia -ium n. pl.	moenia	Noun: 3rd Declension
+594	vinculum -ī n.	vinculum	Noun: 2nd Declension
+595	adeō -īre -iī -itum	adeō	Verb: Irregular
+596	cēterus -a -um	cēterus	Adjective: 1st and 2nd Declension
+597	exeō -īre -iī -itum	exeō	Verb: Irregular
+598	mālō mālle māluī	mālō	Verb: Irregular
+599	speciēs -ēī f.	speciēs	Noun: 5th Declension
+600	ultrā	ultrā	Preposition
+601	certē	certē	Adverb
+602	imperō -āre	imperō	Verb: 1st Conjugation
+603	male	male	Adverb
+604	prohibeō -ēre -uī -itum	prohibeō	Verb: 2nd Conjugation
+605	clāmor -ōris m.	clāmor	Noun: 3rd Declension
+606	dōnō -āre	dōnō	Verb: 1st Conjugation
+607	officium -ī n.	officium	Noun: 2nd Declension
+608	committō -mittere -mīsī -missum	committō	Verb: 3rd Conjugation -ō
+609	crēscō crēscere crēvī crētum	crēscō	Verb: 3rd Conjugation -ō
+610	aequus -a -um	aequus	Adjective: 1st and 2nd Declension
+611	factum -ī n.	factum	Noun: 2nd Declension
+612	caedō caedere cecīdī caesum	caedō	Verb: 3rd Conjugation -ō
+613	exīstimō -āre	exīstimō	Verb: 1st Conjugation
+614	accēdō -cēdere -cessī -cessum	accēdō	Verb: 3rd Conjugation -ō
+615	contemnō -temnere -tempsī -temptum	contemnō	Verb: 3rd Conjugation -ō
+616	pudor pudōris m.	pudor	Noun: 3rd Declension
+617	antīquus -a -um	antīquus	Adjective: 1st and 2nd Declension
+618	ārdeō ārdēre ārsī ārsum	ārdeō	Verb: 2nd Conjugation
+619	ibi	ibi	Adverb
+620	prōvincia -ae f.	prōvincia	Noun: 1st Declension
+621	quandō	quandō	Adverb
+622	custōs custōdis m.	custōs	Noun: 3rd Declension
+623	supersum -esse -fuī	supersum	Verb: Irregular
+624	dēsinō -sinere -siī -situm	dēsinō	Verb: 3rd Conjugation -ō
+625	fessus -a -um	fessus	Adjective: 1st and 2nd Declension
+626	praeda -ae f.	praeda	Noun: 1st Declension
+627	memoria -ae f.	memoria	Noun: 1st Declension
+628	dīvidō -ere dīvīsī dīvīsum	dīvidō	Verb: 3rd Conjugation -ō
+629	pretium -ī n.	pretium	Noun: 2nd Declension
+630	pontus -ī m.	pontus	Noun: 2nd Declension
+631	varius -a -um	varius	Adjective: 1st and 2nd Declension
+632	vehō vehere vēxī vectum	vehō	Verb: 3rd Conjugation -ō
+633	falsus -a -um	falsus	Adjective: 1st and 2nd Declension
+634	niger nigra nigrum	niger	Adjective: 1st and 2nd Declension
+635	oppidum -ī n.	oppidum	Noun: 2nd Declension
+636	pondus ponderis n.	pondus	Noun: 3rd Declension
+637	arvum -ī n.	arvum	Noun: 2nd Declension
+638	arx arcis f.	arx	Noun: 3rd Declension
+639	sors sortis f.	sors	Noun: 3rd Declension
+640	vīnum -ī n.	vīnum	Noun: 2nd Declension
+641	dīversus -a -um	dīversus	Adjective: 1st and 2nd Declension
+642	orior orīrī ortus sum	orior	Verb: Deponent
+643	ecce	ecce	Adverb
+644	quamquam	quamquam	Conjunction
+645	cōnferō cōnferre contulī collātum	cōnferō	Verb: Irregular
+646	facinus facinoris n.	facinus	Noun: 3rd Declension
+647	retineō -tinēre -tinuī -tentum	retineō	Verb: 2nd Conjugation
+648	spērō -āre	spērō	Verb: 1st Conjugation
+649	plēbs plēbis f.	plēbs	Noun: 3rd Declension
+650	pūgna -ae f.	pūgna	Noun: 1st Declension
+651	repetō -petere -petīvī -petītum	repetō	Verb: 3rd Conjugation -ō
+652	cōnstituō -stituere -stituī -stitūtum	cōnstituō	Verb: 3rd Conjugation -ō
+653	dēfendō -fendere -fendī -fēnsum	dēfendō	Verb: 3rd Conjugation -ō
+654	marītus -ī m.	marītus	Noun: 2nd Declension
+655	cernō cernere crēvī crētum	cernō	Verb: 3rd Conjugation -ō
+656	superbus -a -um	superbus	Adjective: 1st and 2nd Declension
+657	adversus -a -um	adversus	Adjective: 1st and 2nd Declension
+658	morbus -ī m.	morbus	Noun: 2nd Declension
+659	sānctus -a -um	sānctus	Adjective: 1st and 2nd Declension
+660	commūnis -e	commūnis	Adjective: 3rd Declension
+661	dēdūcō -dūcere -dūxī -ductum	dēdūcō	Verb: 3rd Conjugation -ō
+662	rīpa -ae f.	rīpa	Noun: 1st Declension
+663	concēdō -cēdere -cessī -cessum	concēdō	Verb: 3rd Conjugation -ō
+664	hōra -ae f.	hōra	Noun: 1st Declension
+665	vetō -āre vetuī vetītum	vetō	Verb: 1st Conjugation
+666	cohors cohortis f.	cohors	Noun: 3rd Declension
+667	gīgnō gīgnere genuī genitum	gīgnō	Verb: 3rd Conjugation -ō
+668	superō -āre	superō	Verb: 1st Conjugation
+669	maestus -a -um	maestus	Adjective: 1st and 2nd Declension
+670	meminī meminisse	meminī	Verb: Irregular
+671	impleō -ēre -plēvī -plētum	impleō	Verb: 2nd Conjugation
+672	māgnitūdō -inis f.	māgnitūdō	Noun: 3rd Declension
+673	vacuus -a -um	vacuus	Adjective: 1st and 2nd Declension
+674	vagus -a -um	vagus	Adjective: 1st and 2nd Declension
+675	vulgus -ī n. and m.	vulgus	Noun: 2nd Declension
+676	deficiō -ficere -fēcī -fectum	deficiō	Verb: 3rd Conjugation -iō
+677	occurrō -currere -cucurrī -cursum	occurrō	Verb: 3rd Conjugation -ō
+678	statuō -ere -uī -ūtum	statuō	Verb: 3rd Conjugation -ō
+679	ideō	ideō	Adverb
+680	praemium -ī n.	praemium	Noun: 2nd Declension
+681	praetereā	praetereā	Adverb
+682	tertius -a -um	tertius	Adjective: 1st and 2nd Declension
+683	supplicium -ī n.	supplicium	Noun: 2nd Declension
+684	vātēs -is m.	vātēs	Noun: 3rd Declension
+685	astrum -ī n.	astrum	Noun: 2nd Declension
+686	undique	undique	Adverb
+687	canis -is m./f.	canis	Noun: 3rd Declension
+688	ēdō ēdere ēdidī ēditum	ēdō	Verb: 3rd Conjugation -ō
+689	fateor fatērī fassus sum	fateor	Verb: Deponent
+690	amīcitia -ae f.	amīcitia	Noun: 1st Declension
+691	aureus -a -um	aureus	Adjective: 1st and 2nd Declension
+692	candidus -a -um	candidus	Adjective: 1st and 2nd Declension
+693	interim	interim	Adverb
+694	frūstrā	frūstrā	Adverb
+695	lateō latēre latuī	lateō	Verb: 2nd Conjugation
+696	os ossis n.	os	Noun: 3rd Declension
+697	sēcūrus -a -um	sēcūrus	Adjective: 1st and 2nd Declension
+698	conveniō -venīre -vēnī -ventum	conveniō	Verb: 4th Conjugation
+699	interficiō -ficere -fēcī -fectum	interficiō	Verb: 3rd Conjugation -iō
+700	appellō -pellāre	appellō	Verb: 1st Conjugation
+701	dolus -ī m.	dolus	Noun: 2nd Declension
+702	permittō -mittere -mīsī -missum	permittō	Verb: 3rd Conjugation -ō
+703	spīritus -ūs m.	spīritus	Noun: 4th Declension
+704	intrā	intrā	Preposition
+705	terreō terrēre terruī territum	terreō	Verb: 2nd Conjugation
+706	fōns fontis m.	fōns	Noun: 3rd Declension
+707	invidia -ae f.	invidia	Noun: 1st Declension
+708	pugnō -āre	pugnō	Verb: 1st Conjugation
+709	augeō augēre auxī auctum	augeō	Verb: 2nd Conjugation
+710	littera -ae f.	littera	Noun: 1st Declension
+711	moneō monēre monuī monitum	moneō	Verb: 2nd Conjugation
+712	dīvitiae -ārum f. pl.	dīvitiae	Noun: 1st Declension
+713	experior -perīrī -pertus sum	experior	Verb: Deponent
+714	superī -ōrum m. pl.	superī	Noun: 2nd Declension
+715	ōtium -ī n.	ōtium	Noun: 2nd Declension
+716	vestīgium -ī n.	vestīgium	Noun: 2nd Declension
+717	sinō sinere sīvī situm	sinō	Verb: 3rd Conjugation -ō
+718	decet decēre decuīt	decet	Verb: Impersonal
+719	effundō -fundere -fūdī -fūsum	effundō	Verb: 3rd Conjugation -ō
+720	prōmittō -mittere -mīsī -missum	prōmittō	Verb: 3rd Conjugation -ō
+721	fingō fingere fīnxī fīctum	fingō	Verb: 3rd Conjugation -ō
+722	respicio -ere -spēxī -spectum	respicio	Verb: 3rd Conjugation -iō
+723	imperātor -ōris m.	imperātor	Noun: 3rd Declension
+724	vacō vacāre	vacō	Verb: 1st Conjugation
+725	color -ōris m.	color	Noun: 3rd Declension
+726	discēdō -ere -cessī -cessum	discēdō	Verb: 3rd Conjugation -ō
+727	gaudium -ī n.	gaudium	Noun: 2nd Declension
+728	caecus -a -um	caecus	Adjective: 1st and 2nd Declension
+729	libet libēre libuit or libitum est	libet	Verb: Impersonal
+730	centum	centum	Adjective: Numeral
+731	cōnstō -stāre -stitī	cōnstō	Verb: 1st Conjugation
+732	lingua -ae f.	lingua	Noun: 1st Declension
+733	multitūdō -inis f.	multitūdō	Noun: 3rd Declension
+734	aeternus -a -um	aeternus	Adjective: 1st and 2nd Declension
+735	circā	circā	Preposition
+736	ōrātiō -ōnis f.	ōrātiō	Noun: 3rd Declension
+737	potestās -ātis f.	potestās	Noun: 3rd Declension
+738	tardus -a -um	tardus	Adjective: 1st and 2nd Declension
+739	for fārī fātus sum	for	Verb: Deponent
+740	humus -ī f.	humus	Noun: 2nd Declension
+741	testis -is m.	testis	Noun: 3rd Declension
+742	īnferō īnferre intulī illātum	īnferō	Verb: Irregular
+743	cūrō -āre	cūrō	Verb: 1st Conjugation
+744	aes aeris n.	aes	Noun: 3rd Declension
+745	celer -is -e	celer	Adjective: 3rd Declension
+746	prōcēdō -cēdere -cessī -cessum	prōcēdō	Verb: 3rd Conjugation -ō
+747	mēnsa -ae f.	mēnsa	Noun: 1st Declension
+748	pius -a -um	pius	Adjective: 1st and 2nd Declension
+749	iūdicium -ī n.	iūdicium	Noun: 2nd Declension
+750	victōria -ae f.	victōria	Noun: 1st Declension
+751	damnō -āre	damnō	Verb: 1st Conjugation
+752	rārus -a -um	rārus	Adjective: 1st and 2nd Declension
+753	tempestas -tātis f.	tempestas	Noun: 3rd Declension
+754	imāgō -inis f.	imāgō	Noun: 3rd Declension
+755	ōrō -āre	ōrō	Verb: 1st Conjugation
+756	praeter	praeter	Preposition
+757	cōnsulō -sulere -suluī -sultum	cōnsulō	Verb: 3rd Conjugation -ō
+758	iterum	iterum	Adverb
+759	porta -ae f.	porta	Noun: 1st Declension
+760	intersum -esse -fuī	intersum	Verb: Irregular
+761	libīdō -inis f.	libīdō	Noun: 3rd Declension
+762	sustineō sustinēre sustinuī sustentum	sustineō	Verb: 2nd Conjugation
+763	aliquandō	aliquandō	Adverb
+764	māiōrēs māiōrum m.	māiōrēs	Noun: 3rd Declension
+765	reperiō -perīre -pperī -pertum	reperiō	Verb: 4th Conjugation
+766	intrō -āre	intrō	Verb: 1st Conjugation
+767	pietās -tātis f.	pietās	Noun: 3rd Declension
+768	barbarus -ī m.	barbarus	Noun: 2nd Declension
+769	culpa -ae f.	culpa	Noun: 1st Declension
+770	iūstus -a -um	iūstus	Adjective: 1st and 2nd Declension
+771	dōnec	dōnec	Conjunction
+772	fluō fluere fluxī fluxum	fluō	Verb: 3rd Conjugation -ō
+773	necesse (indecl. adj.)	necesse	Adjective: Indeclinable
+774	reor rērī rātus sum	reor	Verb: Deponent
+775	tenebrae -brārum f. pl.	tenebrae	Noun: 1st Declension
+776	saeculum -ī n.	saeculum	Noun: 2nd Declension
+777	dīmittō -mittere -mīsī -missum	dīmittō	Verb: 3rd Conjugation -ō
+778	licet	licet	Conjunction
+779	cinis cineris m./f.	cinis	Noun: 3rd Declension
+780	cōnsistō -sistere -stitī	cōnsistō	Verb: 3rd Conjugation -ō
+781	recēns -ntis	recēns	Adjective: 3rd Declension
+782	aliter	aliter	Adverb
+783	laedō laedere laesī laesum	laedō	Verb: 3rd Conjugation -ō
+784	probō -āre	probō	Verb: 1st Conjugation
+785	doleō -ēre doluī	doleō	Verb: 2nd Conjugation
+786	quārē	quārē	Adverb
+787	antequam	antequam	Conjunction
+788	reliquus -a -um	reliquus	Adjective: 1st and 2nd Declension
+789	semel	semel	Adverb
+790	ōdī ōdisse	ōdī	Verb: Irregular
+791	sīcut	sīcut	Adverb
+792	peccō -āre	peccō	Verb: 1st Conjugation
+793	sēnsus -ūs m.	sēnsus	Noun: 4th Declension
+794	exsilium -ī n.	exsilium	Noun: 2nd Declension
+795	cor cordis n.	cor	Noun: 3rd Declension
+796	dēnique	dēnique	Adverb
+797	sapientia -ae f.	sapientia	Noun: 1st Declension
+798	statim	statim	Adverb
+799	accidō -cidere -cidī	accidō	Verb: 3rd Conjugation -ō
+800	dēcernō -cernere -crēvī -crētum	dēcernō	Verb: 3rd Conjugation -ō
+801	occīdō -cīdere -cīdī -cīsum	occīdō	Verb: 3rd Conjugation -ō
+802	dēscendō -scendere -scendī -scēnsum	dēscendō	Verb: 3rd Conjugation -ō
+803	hiems hiemis f.	hiems	Noun: 3rd Declension
+804	contineō -tinēre -tinuī -tentum	contineō	Verb: 2nd Conjugation
+805	dēferō -ferre -tulī -lātum	dēferō	Verb: Irregular
+806	oportet -ēre -uit	oportet	Verb: Impersonal
+807	tribūnus -ī m.	tribūnus	Noun: 2nd Declension
+808	bōs bovis m.	bōs	Noun: 3rd Declension
+809	īrāscor īrāscī īrātus sum	īrāscor	Verb: Deponent
+810	aeger aegra aegrum	aeger	Adjective: 1st and 2nd Declension
+811	forum -ī n.	forum	Noun: 2nd Declension
+812	offerō offerre obtulī oblātum	offerō	Verb: Irregular
+813	revocō -āre	revocō	Verb: 1st Conjugation
+814	cingō cingere cīnxī cīnctum	cingō	Verb: 3rd Conjugation -ō
+815	integer -gra -grum:	integer	Adjective: 1st and 2nd Declension
+816	validus -a -um	validus	Adjective: 1st and 2nd Declension
+817	alō alere aluī alitum	alō	Verb: 3rd Conjugation -ō
+818	flōs flōris m.	flōs	Noun: 3rd Declension
+819	īctus -ūs m.	īctus	Noun: 4th Declension
+820	colligō -ere -lēgī -lēctum	colligō	Verb: 3rd Conjugation -ō
+821	pergō pergere perrēxī perrēctum	pergō	Verb: 3rd Conjugation -ō
+822	praesēns -ntis	praesēns	Adjective: 3rd Declension
+823	rēctus -a -um	rēctus	Adjective: 1st and 2nd Declension
+824	lātus -a -um	lātus	Adjective: 1st and 2nd Declension
+825	praeceptum -ī n.	praeceptum	Noun: 2nd Declension
+826	recēdō -cēdere -cessī -cessum	recēdō	Verb: 3rd Conjugation -ō
+827	utrum	utrum	Conjunction
+828	famēs -is f.	famēs	Noun: 3rd Declension
+829	pariō parere peperī partum	pariō	Verb: 3rd Conjugation -iō
+830	appāreō -ēre -uī	appāreō	Verb: 2nd Conjugation
+831	quōmodo	quōmodo	Conjunction
+832	error -ōris m.	error	Noun: 3rd Declension
+833	forsitan, fortasse	forsitan|fortasse	Adverb
+834	convertō -vertere -vertī -versum	convertō	Verb: 3rd Conjugation -ō
+835	proficīscor -ficīscī -fectus sum	proficīscor	Verb: Deponent
+836	secundus -a -um	secundus	Adjective: 1st and 2nd Declension
+837	aperiō aperīre aperuī apertum	aperiō	Verb: 4th Conjugation
+838	castus -a -um	castus	Adjective: 1st and 2nd Declension
+839	iūdex iūdicis m.	iūdex	Noun: 3rd Declension
+840	lapis lapidis m.	lapis	Noun: 3rd Declension
+841	nimis or nimium	nimis|nimium	Adverb
+842	onus oneris n.	onus	Noun: 3rd Declension
+843	opera -ae f.	opera	Noun: 1st Declension
+844	pauper -eris	pauper	Adjective: 3rd Declension
+845	āēr āeris m.	āēr	Noun: 3rd Declension
+846	negōtium -ī n.	negōtium	Noun: 2nd Declension
+847	pāreō pārēre pāruī	pāreō	Verb: 2nd Conjugation
+848	subitō	subitō	Adverb
+849	argentum -ī n.	argentum	Noun: 2nd Declension
+850	ūtilis -e	ūtilis	Adjective: 3rd Declension
+851	aethēr aetheris n.	aethēr	Noun: 3rd Declension
+852	mereō merēre meruī meritum	mereō	Verb: 2nd Conjugation
+853	portō -āre	portō	Verb: 1st Conjugation
+854	proprius -a -um	proprius	Adjective: 1st and 2nd Declension
+855	avis -is f.	avis	Noun: 3rd Declension
+856	vanus -a -um	vanus	Adjective: 1st and 2nd Declension
+857	māteria -ae f.	māteria	Noun: 1st Declension
+858	paucī -ae -a	paucī	Adjective: 1st and 2nd Declension
+859	voluntās -ātis f.	voluntās	Noun: 3rd Declension
+860	ēgregius -a -um	ēgregius	Adjective: 1st and 2nd Declension
+861	difficilis -e	difficilis	Adjective: 3rd Declension
+862	gladius -ī m.	gladius	Noun: 2nd Declension
+863	cibus -ī m.	cibus	Noun: 2nd Declension
+864	certō -āre	certō	Verb: 1st Conjugation
+865	initium -ī n.:	initium	Noun: 2nd Declension
+866	pertineō -tinēre -tinuī	pertineō	Verb: 2nd Conjugation
+867	quattuor	quattuor	Adjective: Numeral
+868	turbō -āre	turbō	Verb: 1st Conjugation
+869	cōnsūmō -sūmere -sūmpsī -sūmptum	cōnsūmō	Verb: 3rd Conjugation -ō
+870	corrumpō -rumpere -rūpī -ruptum	corrumpō	Verb: 3rd Conjugation -ō
+871	incidō incidere incidī	incidō	Verb: 3rd Conjugation -ō
+872	paulō, paulum	paulō|paulum	Adverb
+873	hospes hospitis m.	hospes	Noun: 3rd Declension
+874	rīdeō -ēre rīsī rīsum	rīdeō	Verb: 2nd Conjugation
+875	aevum -ī n.	aevum	Noun: 2nd Declension
+876	audāx audācis	audāx	Adjective: 3rd Declension
+877	posterus -a -um	posterus	Adjective: 1st and 2nd Declension
+878	praetor -ōris m.	praetor	Noun: 3rd Declension
+879	rūs rūris n.	rūs	Noun: 3rd Declension
+880	differō differre distulī dīlātum	differō	Verb: Irregular
+881	vītō -āre	vītō	Verb: 1st Conjugation
+882	prīvātus -a -um	prīvātus	Adjective: 1st and 2nd Declension
+883	serviō -īre	serviō	Verb: 4th Conjugation
+884	vereor verērī veritus sum	vereor	Verb: Deponent
+885	ingredior -gredī -gressus sum:	ingredior	Verb: Deponent
+886	addūcō -ere -dūxī -ductum	addūcō	Verb: 3rd Conjugation -ō
+887	hortor hortārī hortātus sum	hortor	Verb: Deponent
+888	reus -ī m.	reus	Noun: 2nd Declension
+889	scīlicet	scīlicet	Adverb
+890	comparō -āre	comparō	Verb: 1st Conjugation
+891	perpetuus -a -um	perpetuus	Adjective: 1st and 2nd Declension
+892	dēsīderō -āre	dēsīderō	Verb: 1st Conjugation
+893	celebrō -āre	celebrō	Verb: 1st Conjugation
+894	cōnficiō -ficere -fēcī -fectum	cōnficiō	Verb: 3rd Conjugation -iō
+895	intendō -tendere -tendī -tentum:	intendō	Verb: 3rd Conjugation -ō
+896	iūrō -āre	iūrō	Verb: 1st Conjugation
+897	sōlum	sōlum	Adverb
+898	auctōritās -ātis f.	auctōritās	Noun: 3rd Declension
+899	iaciō iacere iēcī iactum	iaciō	Verb: 3rd Conjugation -iō
+900	labōrō -āre	labōrō	Verb: 1st Conjugation
+901	liber librī m.	liber	Noun: 2nd Declension
+902	lūna -ae f.	lūna	Noun: 1st Declension
+903	prōtinus	prōtinus	Adverb
+904	aequē	aequē	Adverb
+905	cōnor cōnārī cōnātus sum	cōnor	Verb: Deponent
+906	cupīdō -inis f.	cupīdō	Noun: 3rd Declension
+907	ferē	ferē	Adverb
+908	īnsula -ae f.:	īnsula	Noun: 1st Declension
+909	fīlia -ae f.; fīlius -ī m.	fīlia|fīlius	Noun: 1st Declension
+910	narrō -āre	narrō	Verb: 1st Conjugation
+911	necessitās -tātis f.	necessitās	Noun: 3rd Declension
+912	ēgredior ēgredī ēgressus sum	ēgredior	Verb: Deponent
+913	poēta -ae m.	poēta	Noun: 1st Declension
+914	decem	decem	Adjective: Numeral
+915	amplus -a -um	amplus	Adjective: 1st and 2nd Declension
+916	aptus -a -um	aptus	Adjective: 1st and 2nd Declension
+917	cōnsequor -sequī -secūtus sum	cōnsequor	Verb: Deponent
+918	frequēns -ntis	frequēns	Adjective: 3rd Declension
+919	nūntius -ī m.	nūntius	Noun: 2nd Declension
+920	condīciō -ōnis f.	condīciō	Noun: 3rd Declension
+921	convīvium -iī n.	convīvium	Noun: 2nd Declension
+922	foedus -a -um	foedus	Adjective: 1st and 2nd Declension
+923	fruor fruī frūctus sum	fruor	Verb: Deponent
+924	num	num	Adverb
+925	albus -a -um	albus	Adjective: 1st and 2nd Declension
+926	damnum -ī n.	damnum	Noun: 2nd Declension
+927	frūctus -ūs m.	frūctus	Noun: 4th Declension
+928	cēnseō cēnsēre cēnsuī cēnsum	cēnseō	Verb: 2nd Conjugation
+929	prōdō prōdere prōdidī prōditum	prōdō	Verb: 3rd Conjugation -ō
+930	prōpōnō -pōnere -posuī -positum	prōpōnō	Verb: 3rd Conjugation -ō
+931	īnstituō -stituere -stituī -stitūtum:	īnstituō	Verb: 3rd Conjugation -ō
+932	item	item	Adverb
+933	magister magistrī m.	magister	Noun: 2nd Declension
+934	stella -ae f.	stella	Noun: 1st Declension
+935	ēdūcō -dūcere -dūxī -ductum	ēdūcō	Verb: 3rd Conjugation -ō
+936	frūmentum -ī n.	frūmentum	Noun: 2nd Declension
+937	suscipiō -cipere -cēpī ceptum	suscipiō	Verb: 3rd Conjugation -iō
+938	quasi	quasi	Adverb
+939	sacerdōs -dōtis m./f.	sacerdōs	Noun: 3rd Declension
+940	vīcīnus -a -um	vīcīnus	Adjective: 1st and 2nd Declension
+941	caveō cavēre cāvī cautum	caveō	Verb: 2nd Conjugation
+942	ēligō ēligere ēlēgī ēlēctum	ēligō	Verb: 3rd Conjugation -ō
+943	familia -ae f.	familia	Noun: 1st Declension
+944	paene	paene	Adverb
+945	praecipiō -cipere -cēpī -ceptum	praecipiō	Verb: 3rd Conjugation -iō
+946	sānus -a -um	sānus	Adjective: 1st and 2nd Declension
+947	potis -e	potis	Adjective: 3rd Declension
+948	prīncipium -ī n.	prīncipium	Noun: 2nd Declension
+949	sepulcrum -ī n.	sepulcrum	Noun: 2nd Declension
+950	mortālis -e	mortālis	Adjective: 3rd Declension
+951	epistula -ae f.	epistula	Noun: 1st Declension
+952	inimīcus -a -um:	inimīcus	Adjective: 1st and 2nd Declension
+953	interrogō -āre	interrogō	Verb: 1st Conjugation
+954	cōnsuētūdo -inis f.	cōnsuētūdo	Noun: 3rd Declension
+955	illūc	illūc	Adverb
+956	dīgnitās -ātis f.	dīgnitās	Noun: 3rd Declension
+957	fugō -āre	fugō	Verb: 1st Conjugation
+958	afficiō -ficere -fēcī -fectum	afficiō	Verb: 3rd Conjugation -iō
+959	adhibeō -hibēre -hibuī -hibitum	adhibeō	Verb: 2nd Conjugation
+960	caelestis -e	caelestis	Adjective: 3rd Declension
+961	mulier -eris f.	mulier	Noun: 3rd Declension
+962	dīvus -a -um	dīvus	Adjective: 1st and 2nd Declension
+963	arbitror arbitrārī arbitrātus sum	arbitror	Verb: Deponent
+964	posteā	posteā	Adverb
+965	aedēs -is f.	aedēs	Noun: 3rd Declension
+966	fābula -ae f.	fābula	Noun: 1st Declension
+967	celeriter	celeriter	Adverb
+968	plērus- plēra- plērumque	plērusque	Adjective: 1st and 2nd Declension
+969	quiēscō quiēscere quiēvī quiētum	quiēscō	Verb: 3rd Conjugation -ō
+970	quotiēns	quotiēns	Adverb
+971	scientia -ae f.	scientia	Noun: 1st Declension
+972	cōnfiteor cōnfitērī cōnfessus sum	cōnfiteor	Verb: Deponent
+973	dīligō -ligere -lēxī -lēctum	dīligō	Verb: 3rd Conjugation -ō
+974	plērumque	plērumque	Adverb
+975	dormiō -īre	dormiō	Verb: 4th Conjugation
+976	volucris -is f./m.	volucris	Noun: 3rd Declension
+977	volucer -cris -cre	volucer	Adjective: 3rd Declension
+978	creō -āre	creō	Verb: 1st Conjugation
+979	fidēlis -e	fidēlis	Adjective: 3rd Declension
+980	indicō -āre	indicō	Verb: 1st Conjugation
+981	hodiē	hodiē	Adverb
+982	disciplīna -ae f.	disciplīna	Noun: 1st Declension
+983	vērē	vērē	Adverb
+984	aegrē	aegrē	Adverb
+985	fore	fore	Verb: Irregular
+986	advertō -vertere -vertī -versum	advertō	Verb: 3rd Conjugation -ō
+987	adveniō -īre -vēnī -ventum	adveniō	Verb: 4th Conjugation
+988	pendō pendere pependī pēnsum	pendō	Verb: 3rd Conjugation -ō
+989	studeō -ēre -uī	studeō	Verb: 2nd Conjugation
+990	ascendō -ere -scendī -scēnsum	ascendō	Verb: 3rd Conjugation -ō
+991	vulgō	vulgō	Adverb
+992	breviter	breviter	Adverb
+993	fors fortis f.	fors	Noun: 3rd Declension
+994	fēlīciter	fēlīciter	Adverb
+995	revertō -vertere -vertī	revertō	Verb: 3rd Conjugation -ō
+996	ēdīcō -dīcere -dīxī -dictum	ēdīcō	Verb: 3rd Conjugation -ō
+997	mundus -a -um	mundus	Adjective: 1st and 2nd Declension
