@@ -4,7 +4,7 @@
 
 *Distill foreign-language texts with an LLM, let the results age in your Obsidian vault, check new words with typed-answer quizzes, and watch a dark world map light up as you learn.*
 
-![ホーム画面。黒い点描の世界地図で、日本と英語圏が白く、ヨーロッパが灰色。イタリアにカーソルを合わせると、言語ごとの話者の割合と到達度が出る](docs/images/home.png)
+![ホーム画面。黒い点描の世界地図で、日本と英語圏が白く、ヨーロッパが灰色。イタリアにカーソルを合わせると浮き上がり、言語ごとの話者の割合と到達度のパネルが出る](docs/images/home.png)
 
 原文を読み、Vaultに蓄え、テストで確かめるたびに、黒い世界地図が少しずつ白くなっていきます。
 
@@ -55,12 +55,16 @@ streamlit run app.py
 ### ホーム：やり込み度の世界地図
 
 アプリを開くと最初に表示される画面です（冒頭の画像）。
-学んだ言語の話者がいる国ほど、点描の地図が白くなります。
+画面の下端まで広がる点描の世界地図で、学んだ言語の話者のいる国ほど白くなります。
+右上のボタンを使うと、拡大・縮小と全体表示、地図だけの全画面表示ができます。
 
-- **カーソルの動き**：カーソルの周りはレンズで覗いたように拡大されます。まだ踏み込んでいない陸地も、明かりで照らされて浮かび上がります。
-- **国の詳細**：国にカーソルを合わせると、その国で話される言語ごとに、話者の割合と自分の到達度が表示されます。
+- **国の詳細**：国にカーソルを合わせると、その国は浮き上がり、国境も光ります。詳細のパネルは浮いた国と重ならない位置に出て、引き出し線でつながります。パネルには、その国で話される言語ごとの話者の割合と、自分の到達度が並びます。
+- **拡大と移動**：マウスホイールで拡大・縮小します。中心はカーソルの位置で、最大8倍です。地図はドラッグで動かせます。ダブルクリックでも拡大できます。
+  - バチカンやルクセンブルクのような小さな国は、拡大すると輪で囲まれ、カーソルを合わせられます。
+  - 全体表示のときに下へスクロールすると、ページがスクロールします。
+- **国境**：国と国の間に細い線を引いています。係争中の境界などは破線です。
+- **到達度の一覧**：地図の左上に、言語ごとの段階を表示します。地図の下には、確かめた語数や次の段階まであと何語かも並びます。
 - **WORLD REACH**：世界人口のうち、話が通じる人の割合です。
-- **言語の一覧**：地図の下に、言語ごとの段階・確かめた語数・次の段階まであと何語かが並びます。
 
 **到達度**は、言語ごとのコア語彙リスト（よく使われる順の基本語）を図鑑に見立てて決めます。
 数えるのは、確認テストで両方向（羅→和と和→羅）とも正解した語と、「既知」にした語です。
@@ -195,7 +199,7 @@ Pythonのコードは変えずに済みます。
 
 | データ | 出典 | ライセンス |
 | :--- | :--- | :--- |
-| 世界地図 | [Natural Earth](https://www.naturalearthdata.com/) 1:50m Admin 0 – Countries | パブリックドメイン |
+| 世界地図と国境 | [Natural Earth](https://www.naturalearthdata.com/) 1:50m Admin 0 – Countries、Boundary Lines | パブリックドメイン |
 | 国ごとの人口と言語の話者の割合、国名・言語名 | [Unicode CLDR](https://cldr.unicode.org/) | Unicode License v3 |
 | ラテン語のコア語彙 | [Dickinson College Commentaries「Latin Core Vocabulary」](https://dcc.dickinson.edu/latin-core-list1) | CC BY-SA |
 | 英語のコア語彙 | [New General Service List 1.2](https://www.newgeneralservicelist.com/)（Browne, Culligan, Phillips） | CC BY-SA 4.0 |
@@ -221,7 +225,7 @@ core/
   config_loader.py         設定ファイルの読み込みと検証
 assets/world_map.js, .css  点描の世界地図（Streamlitのカスタムコンポーネント）
 configs/                   設定（上の表を参照）
-data/world/                地図の点と、国ごとの言語の話者の割合
+data/world/                地図の点・国境線と、国ごとの言語の話者の割合
 data/core_vocab/           言語ごとのコア語彙リスト
 tools/                     data/を作り直すスクリプト
 docs/requirement.md        最初の要件定義

@@ -4,11 +4,13 @@
 
 作業フォルダーに元データが無ければダウンロードする。
     ne_50m_admin_0_countries.geojson  Natural Earth 1:50m Admin 0 – Countries（パブリックドメイン）
+    ne_50m_admin_0_boundary_lines_land.geojson  Natural Earth 1:50m 陸上の国境線（パブリックドメイン）
     territoryInfo.json                Unicode CLDR: 国・地域ごとの人口と言語の使用率（Unicode License v3）
     ja_territories.json / ja_languages.json / en_languages.json  Unicode CLDR: 国名・言語名（日本語名が無い言語は英語名）
 
 出力:
     data/world/dots.json         点描地図。Equal Earth 図法の六角格子に並べた陸地の点と、点ごとの国
+    data/world/borders.json      国境線（点の格子と同じ座標。両側の国と、係争中などの破線の区別つき）
     data/world/territories.json  国ごとの日本語名・人口・言語の使用率（%）と、言語の日本語名
 """
 
@@ -26,6 +28,8 @@ OUT_DIR = ROOT / "data" / "world"
 SOURCES = {
     "ne_50m_admin_0_countries.geojson":
         "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+    "ne_50m_admin_0_boundary_lines_land.geojson":
+        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_boundary_lines_land.geojson",
     "territoryInfo.json":
         "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/territoryInfo.json",
     "ja_territories.json":
@@ -129,22 +133,40 @@ def load_countries(geo: dict) -> list[tuple[str, list[tuple[tuple, list]], tuple
     return out
 
 
-def build_dots(countries) -> dict:
-    xmax = project(180, 0)[0]
-    s = 2 * xmax / COLS
-    rs = s * math.sqrt(3) / 2
-    y_top, y_bot = project(0, LAT_TOP)[1], project(0, LAT_BOTTOM)[1]
-    rows = int((y_top - y_bot) / rs) + 1
-    codes: list[str] = []
-    idx_of: dict[str, int] = {}
-    grid: dict[tuple[int, int], int] = {}
-    # 10° 四方のバケツに多角形を振り分けておき、点ごとに近くの多角形だけ調べる
+def _buckets(countries) -> dict[tuple[int, int], list]:
+    """10° 四方のバケツに多角形を振り分けておき、点ごとに近くの多角形だけ調べる。"""
     buckets: dict[tuple[int, int], list] = {}
     for code, parts, _ in countries:
         for (x0, y0, x1, y1), poly in parts:
             for bx in range(int(math.floor(x0 / 10)), int(math.floor(x1 / 10)) + 1):
                 for by in range(int(math.floor(y0 / 10)), int(math.floor(y1 / 10)) + 1):
                     buckets.setdefault((bx, by), []).append((code, (x0, y0, x1, y1), poly))
+    return buckets
+
+
+def _country_at(buckets, lon: float, lat: float) -> str:
+    for code, (x0, y0, x1, y1), poly in buckets.get((math.floor(lon / 10), math.floor(lat / 10)), ()):
+        if x0 <= lon <= x1 and y0 <= lat <= y1 and _inside(poly, lon, lat):
+            return code
+    return ""
+
+
+def grid_params() -> tuple[float, float, float, int]:
+    """(xmax, 点の間隔 s, 上端の y, 行数)。地図の座標は「点の間隔 = 1」の格子単位。"""
+    xmax = project(180, 0)[0]
+    s = 2 * xmax / COLS
+    rs = s * math.sqrt(3) / 2
+    y_top, y_bot = project(0, LAT_TOP)[1], project(0, LAT_BOTTOM)[1]
+    return xmax, s, y_top, int((y_top - y_bot) / rs) + 1
+
+
+def build_dots(countries) -> dict:
+    xmax, s, y_top, rows = grid_params()
+    rs = s * math.sqrt(3) / 2
+    codes: list[str] = []
+    idx_of: dict[str, int] = {}
+    grid: dict[tuple[int, int], int] = {}
+    buckets = _buckets(countries)
     for r in range(rows):
         y = y_top - r * rs
         for c in range(COLS):
@@ -152,14 +174,12 @@ def build_dots(countries) -> dict:
             ll = unproject(x, y)
             if ll is None:
                 continue
-            lon, lat = ll
-            for code, (x0, y0, x1, y1), poly in buckets.get((math.floor(lon / 10), math.floor(lat / 10)), ()):
-                if x0 <= lon <= x1 and y0 <= lat <= y1 and _inside(poly, lon, lat):
-                    if code not in idx_of:
-                        idx_of[code] = len(codes)
-                        codes.append(code)
-                    grid[(r, c)] = idx_of[code]
-                    break
+            code = _country_at(buckets, *ll)
+            if code:
+                if code not in idx_of:
+                    idx_of[code] = len(codes)
+                    codes.append(code)
+                grid[(r, c)] = idx_of[code]
         if r % 20 == 0:
             print(f"  row {r}/{rows}", flush=True)
 
@@ -214,6 +234,79 @@ def build_dots(countries) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# 国境線
+# ---------------------------------------------------------------------------
+def _simplify(pts: list[tuple[float, float]], tol: float) -> list[tuple[float, float]]:
+    """Douglas–Peucker。"""
+    if len(pts) < 3:
+        return pts
+    keep = [False] * len(pts)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop()
+        (ax, ay), (bx, by) = pts[a], pts[b]
+        dx, dy = bx - ax, by - ay
+        norm = math.hypot(dx, dy) or 1e-12
+        best, idx = -1.0, -1
+        for i in range(a + 1, b):
+            px, py = pts[i]
+            d = abs(dy * (px - ax) - dx * (py - ay)) / norm
+            if d > best:
+                best, idx = d, i
+        if best > tol:
+            keep[idx] = True
+            stack += [(a, idx), (idx, b)]
+    return [p for p, k in zip(pts, keep) if k]
+
+
+def build_borders(geo: dict, countries, codes: list[str]) -> dict:
+    """陸上の国境線を格子単位に変換し、両側の国を調べる。
+
+    1 本の線 = [国 a, 国 b, 破線か, 座標]。座標は 0.1 単位の整数で、最初の点からの差分を並べる。
+    """
+    xmax, s, y_top, _ = grid_params()
+    buckets = _buckets(countries)
+    idx = {c: i for i, c in enumerate(codes)}
+    out = []
+    for f in geo["features"]:
+        dashed = int(f["properties"].get("FEATURECLA") != "International boundary (verify)")
+        g = f["geometry"]
+        for line in ([g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]):
+            # 両側の国: 線分の中点から左右に少しずらした点で調べ、多数決で決める
+            votes: dict[tuple[str, str], int] = {}
+            step = max(1, len(line) // 8)
+            for i in range(0, len(line) - 1, step):
+                (x0, y0), (x1, y1) = line[i][:2], line[i + 1][:2]
+                n = math.hypot(x1 - x0, y1 - y0) or 1e-12
+                ox, oy = -(y1 - y0) / n * 0.04, (x1 - x0) / n * 0.04
+                mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+                a, b = _country_at(buckets, mx + ox, my + oy), _country_at(buckets, mx - ox, my - oy)
+                if a and b and a != b:
+                    key = tuple(sorted((a, b)))
+                    votes[key] = votes.get(key, 0) + 1
+            pair = max(votes, key=votes.get) if votes else ("", "")
+            pts = []
+            for lon, lat, *_ in line:
+                if LAT_BOTTOM <= lat <= LAT_TOP:
+                    x, y = project(lon, lat)
+                    pts.append(((x + xmax) / s, (y_top - y) / s + 0.5))
+            pts = _simplify(pts, 0.08)
+            if len(pts) < 2:
+                continue
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            if max(xs) - min(xs) < 0.4 and max(ys) - min(ys) < 0.4:
+                continue  # バチカンの周りなど、点の間隔より小さい線は描かない
+            enc, px, py = [], 0, 0
+            for x, y in pts:
+                qx, qy = round(x * 10), round(y * 10)
+                enc += [qx - px, qy - py]
+                px, py = qx, qy
+            out.append([idx.get(pair[0], -1), idx.get(pair[1], -1), dashed, enc])
+    return {"source": "Natural Earth 1:50m Admin 0 – Boundary Lines (public domain)", "borders": out}
+
+
+# ---------------------------------------------------------------------------
 # CLDR
 # ---------------------------------------------------------------------------
 def build_territories(ti: dict, ja_terr: dict, ja_lang: dict, en_lang: dict, codes: list[str]) -> dict:
@@ -263,12 +356,15 @@ def main(argv: list[str]) -> int:
     dots = build_dots(countries)
     terr = build_territories(load("territoryInfo.json"), load("ja_territories.json"),
                              load("ja_languages.json"), load("en_languages.json"), dots["codes"])
+    borders = build_borders(load("ne_50m_admin_0_boundary_lines_land.geojson"), countries, dots["codes"])
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     dots["source"] = "Natural Earth 1:50m Admin 0 – Countries (public domain), Equal Earth projection"
     (OUT_DIR / "dots.json").write_text(json.dumps(dots, separators=(",", ":")), encoding="utf-8")
     (OUT_DIR / "territories.json").write_text(
         json.dumps(terr, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"{dots['dots']} dots · {len(dots['codes'])} countries · {len(terr['languages'])} languages")
+    (OUT_DIR / "borders.json").write_text(json.dumps(borders, separators=(",", ":")), encoding="utf-8")
+    print(f"{dots['dots']} dots · {len(dots['codes'])} countries · {len(terr['languages'])} languages"
+          f" · {len(borders['borders'])} border lines")
     return 0
 
 

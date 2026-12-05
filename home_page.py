@@ -73,13 +73,17 @@ def render(
 ) -> None:
     states = {k: vocab_state(vault_root, k) for k in languages} if vault_ok else {}
     ms = all_mastery(registry=registry, profile=profile, languages=languages, states=states)
-    payload = map_payload(ms, registry.info(profile.primary).code)
-
-    _world_map()(data=payload, key="home_world_map", height="content")
-
-    # --- 言語ごとの到達度
     shown = [m for m in ms.values() if m.primary or m.configured or m.declared is not None]
     shown.sort(key=lambda m: (not m.primary, -m.own, m.name))
+
+    payload = map_payload(ms, registry.info(profile.primary).code)
+    payload["fill"] = True  # 画面の下端まで広げる
+    payload["langs"] = [  # 地図の左上に出す、言語ごとの到達度
+        [m.name, round(m.own * STAGES, 3), "母語" if m.primary else f"段階{m.stage}"] for m in shown
+    ]
+    _world_map()(data=payload, key="home_world_map", height="content")
+
+    # --- 言語ごとの到達度（詳細）
     st.markdown('<div class="label">Languages — 到達度</div>'
                 f'<div class="lgs">{"".join(_row(m) for m in shown)}</div>', unsafe_allow_html=True)
 

@@ -22,7 +22,7 @@ WORLD_DIR = PROJECT_ROOT / "data" / "world"
 TOOLTIP_ROWS = 5
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=8)
 def _load(path: str, mtime: int) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
@@ -137,6 +137,7 @@ def map_payload(ms: dict[str, LangMastery], primary_code: str) -> dict:
     share, reached, total = world_reach(scores)
     return {
         "dots": {k: dots.get(k, []) for k in ("cols", "rows", "codes", "runs", "tiny")},
+        "borders": load_json("borders.json")["borders"] if (WORLD_DIR / "borders.json").exists() else [],
         "countries": countries,
         "reach": percent(share), "reached": people(reached), "total": people(total),
         "origin": home_country(terr, primary_code),

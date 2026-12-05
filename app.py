@@ -438,13 +438,21 @@ analysis = ss.analysis
 saved = ss.save_results is not None and analysis is not None and ss.save_results.get("id") == analysis["id"]
 stage = 3 if saved else (2 if analysis else 1)
 
-st.markdown(
-    '<div class="eyebrow">Babel-Distillery</div>'
-    '<div class="hero">原文を<b>蒸留</b>し、Vault で<b>熟成</b>させる。</div>'
-    f'<div class="lede">{html.escape(lang.display_name)} — 翻訳・品詞分解・語根・構文を Obsidian へ。'
-    f'新出単語は {settings.quiz_batch_size} 語ごとに確認テストへ。</div>',
-    unsafe_allow_html=True,
-)
+if ss.get("app_mode", "home") == "home":
+    # ホームは地図を画面いっぱいに広げる（見出しを省き、本文の最大幅を外す）
+    st.markdown(
+        "<style>.block-container { max-width: none; padding-top: 2.6rem; padding-left: 1.5rem;"
+        " padding-right: 1.5rem; }</style>",
+        unsafe_allow_html=True,
+    )
+else:
+    st.markdown(
+        '<div class="eyebrow">Babel-Distillery</div>'
+        '<div class="hero">原文を<b>蒸留</b>し、Vault で<b>熟成</b>させる。</div>'
+        f'<div class="lede">{html.escape(lang.display_name)} — 翻訳・品詞分解・語根・構文を Obsidian へ。'
+        f'新出単語は {settings.quiz_batch_size} 語ごとに確認テストへ。</div>',
+        unsafe_allow_html=True,
+    )
 app_mode = st.segmented_control(
     "モード", ["home", "analyze", "quiz"], default="home", required=True, key="app_mode",
     format_func={"home": "ホーム", "analyze": "解析", "quiz": "確認テスト"}.get, label_visibility="collapsed",

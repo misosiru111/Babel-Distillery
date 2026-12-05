@@ -9,46 +9,73 @@
   color: #e8e8e8;
   font-feature-settings: "palt" 1;
 }
+/* 画面の下端まで広げる（--wm-top = ページの先頭から地図の上端まで + 余白） */
+.wm.fill { height: calc(100vh - var(--wm-top, 140px)); min-height: 420px; }
+.wm:fullscreen { height: 100vh; width: 100vw; }
 .wm canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: none; touch-action: pan-y; }
+.wm canvas.dragging { cursor: grabbing; }
+/* 拡大して点の上に重なっても読めるよう、文字の周りを背景色でふちどる */
+.wm .langs, .wm .hud, .wm .legend, .wm .ctl .zl { text-shadow: 0 0 3px #0a0a0a, 0 0 6px #0a0a0a, 0 0 10px #0a0a0a; }
 
-.wm .hud { position: absolute; left: 3.2%; bottom: 7%; pointer-events: none; }
-.wm .hud .k {
-  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: .2em;
-  text-transform: uppercase; color: #7d7d7d;
+.wm .mono, .wm .hud .k, .wm .legend, .wm .ctl, .wm .ctl button, .wm .langs .s, .wm .tip .p, .wm .tip .h span, .wm .tip .f {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
+
+/* ---- 左上: 言語ごとの到達度 ---- */
+.wm .langs { position: absolute; left: 2.2%; top: 4%; pointer-events: none; display: grid; gap: 7px; }
+.wm .langs .l { display: grid; grid-template-columns: auto 58px auto; gap: 10px; align-items: center; }
+.wm .langs .n { font-size: 12px; color: #d8d8d8; min-width: 4.5em; }
+.wm .langs .s { font-size: 10.5px; color: #8a8a8a; letter-spacing: .04em; }
+.wm .langs .g, .wm .tip .g { display: flex; gap: 2px; }
+.wm .langs .g s, .wm .tip .g s { position: relative; flex: 1; height: 4px; background: #333; text-decoration: none; }
+.wm .langs .g s i, .wm .tip .g s i { position: absolute; left: 0; top: 0; bottom: 0; background: #f2f2f2; }
+
+/* ---- 右上: 拡大・縮小・全体表示・全画面 ---- */
+.wm .ctl { position: absolute; right: 1.6%; top: 3.4%; display: flex; align-items: center; gap: 6px; }
+.wm .ctl .zl { font-size: 10.5px; color: #8a8a8a; letter-spacing: .06em; margin-right: 4px; min-width: 3em; text-align: right; }
+.wm .ctl button {
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: 26px; min-width: 26px;
+  background: rgba(10, 10, 10, .6); border: 1px solid #3a3a3a; color: #bdbdbd; padding: 0 9px; cursor: pointer;
+  font-size: 10.5px; letter-spacing: .08em; line-height: 1; transition: border-color .15s, color .15s;
+}
+.wm .ctl .zin, .wm .ctl .zout { padding: 0; width: 26px; font-size: 14px; letter-spacing: 0; }
+.wm .ctl button:hover { border-color: #e8e8e8; color: #fff; }
+.wm .ctl svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.wm .ctl .fs { margin-left: 6px; }
+
+/* ---- 左下: WORLD REACH / 右下: 凡例 ---- */
+.wm .hud { position: absolute; left: 2.2%; bottom: 5%; pointer-events: none; }
+.wm .hud .k { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #7d7d7d; }
 .wm .hud .v { font-size: 46px; font-weight: 300; letter-spacing: -.03em; line-height: 1.05; color: #f5f5f5; margin-top: 2px; }
 .wm .hud .v small { font-size: 19px; font-weight: 300; color: #a8a8a8; margin-left: 3px; letter-spacing: 0; }
 .wm .hud .s { font-size: 11.5px; color: #8e8e8e; margin-top: 5px; }
 
 .wm .legend {
-  position: absolute; right: 3.2%; bottom: 7%; display: flex; align-items: center; gap: 5px; pointer-events: none;
-  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: .08em; color: #7d7d7d;
+  position: absolute; right: 2.2%; bottom: 5%; display: grid; justify-items: end; gap: 8px; pointer-events: none;
+  font-size: 10px; letter-spacing: .08em; color: #7d7d7d;
 }
+.wm .legend .hint { color: #5f5f5f; }
+.wm .legend .sc { display: flex; align-items: center; gap: 5px; }
 .wm .legend i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
-.wm .legend span:first-child { margin-right: 3px; }
-.wm .legend span:last-child { margin-left: 3px; }
+.wm .legend .sc span:first-child { margin-right: 3px; }
+.wm .legend .sc span:last-child { margin-left: 3px; }
 
+/* ---- 詳細パネル（浮いた国の外側。引き出し線は canvas に描く） ---- */
 .wm .tip {
-  position: absolute; left: 0; top: 0; min-width: 236px; max-width: 300px; pointer-events: none;
-  background: rgba(16, 16, 16, .9); border: 1px solid #2e2e2e; padding: 10px 12px 9px;
+  position: absolute; left: 0; top: 0; z-index: 2; min-width: 236px; max-width: 300px; pointer-events: none;
+  background: rgba(16, 16, 16, .92); border: 1px solid #2e2e2e; padding: 10px 12px 9px;
   font-size: 12px; line-height: 1.45; color: #dcdcdc; opacity: 0; transition: opacity .16s ease;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .wm .tip.on { opacity: 1; }
 .wm .tip .h { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
 .wm .tip .h b { font-size: 14px; font-weight: 500; color: #fff; }
-.wm .tip .h span { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #fff; }
+.wm .tip .h span { font-size: 12px; color: #fff; }
 .wm .tip .bar { height: 2px; background: #2a2a2a; margin: 6px 0 7px; }
 .wm .tip .bar i { display: block; height: 100%; background: #f2f2f2; }
 .wm .tip .r { display: grid; grid-template-columns: 1fr auto 46px; gap: 10px; align-items: center; padding: 3px 0; }
 .wm .tip .n { color: #ececec; }
 .wm .tip .st { font-size: 10.5px; color: #8a8a8a; }
-.wm .tip .p { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; color: #9a9a9a; text-align: right; }
-.wm .tip .g { display: flex; gap: 2px; }
-.wm .tip .g s { position: relative; flex: 1; height: 4px; background: #333; text-decoration: none; }
-.wm .tip .g s i { position: absolute; left: 0; top: 0; bottom: 0; background: #f2f2f2; }
+.wm .tip .p { font-size: 10.5px; color: #9a9a9a; text-align: right; }
 .wm .tip .more { font-size: 10.5px; color: #777; padding-top: 1px; }
-.wm .tip .f {
-  border-top: 1px solid #2a2a2a; margin-top: 7px; padding-top: 6px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; color: #8a8a8a;
-}
+.wm .tip .f { border-top: 1px solid #2a2a2a; margin-top: 7px; padding-top: 6px; font-size: 10.5px; color: #8a8a8a; }
