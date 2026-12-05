@@ -165,6 +165,8 @@ details summary p { font-size: .86rem; }
 .gauge s { position: relative; flex: 1; height: 5px; background: var(--line); text-decoration: none; }
 .gauge s i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
 .st-key-home_world_map { margin-top: .4rem; }
+.st-key-wide { margin-left: auto; }
+.st-key-wide p { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--mute); }
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
@@ -291,16 +293,19 @@ with st.sidebar:
         prof_edit = st.data_editor(
             prof_df, num_rows="dynamic", hide_index=True, width="stretch", key="profile_editor",
             column_config={
+                # サイドバーは狭いので列幅を詰める（サイドバーの端を少し広げれば全体が収まる）
                 "language": st.column_config.SelectboxColumn(
                     "読める言語", options=[k for k in registry.languages if k != profile.primary],
-                    format_func=lambda k: registry.info(k).name, required=True),
-                "level": st.column_config.TextColumn("レベル", help="副訳の難しさの目安（例: TOEIC 700 程度）"),
+                    format_func=lambda k: registry.info(k).name, required=True, width=96),
+                "level": st.column_config.TextColumn("レベル", help="副訳の難しさの目安（例: TOEIC 700 程度）",
+                                                     width=120),
                 "stage": st.column_config.NumberColumn(
-                    "段階", min_value=0, max_value=5, step=1, format="%d",
+                    "段階", min_value=0, max_value=5, step=1, format="%d", width=56,
                     help="自己申告の段階（0〜5）。ホーム画面の地図で、確認テストの結果がたまるまでの到達度の目安になる。"
                          "コア語彙の 1/16・1/8・1/4・1/2・全部を知っていれば段階 1〜5（英語で TOEIC 700 程度なら 4 前後）"),
             },
         )
+        st.caption("表が切れるときは、サイドバーの右端をドラッグして広げてください。")
         max_subs = st.number_input("副訳の最大数", 0, 5, profile.max_subs)
         if st.button("プロフィールを保存", width="stretch"):
             profile.known = [
@@ -438,6 +443,19 @@ analysis = ss.analysis
 saved = ss.save_results is not None and analysis is not None and ss.save_results.get("id") == analysis["id"]
 stage = 3 if saved else (2 if analysis else 1)
 
+# 「全幅」: 解析・確認テストで本文の最大幅（1120px）を外し、表をウインドウの横幅いっぱいに広げる。
+# オフにしたことは URL（?wide=0）に残すので、再読み込みしても戻らない
+if "wide" not in ss:
+    ss.wide = st.query_params.get("wide") != "0"
+
+
+def _remember_wide() -> None:
+    if ss.wide:
+        st.query_params.pop("wide", None)
+    else:
+        st.query_params["wide"] = "0"
+
+
 if ss.get("app_mode", "home") == "home":
     # ホームは地図を画面いっぱいに広げる（見出しを省き、本文の最大幅を外す）
     st.markdown(
@@ -446,6 +464,11 @@ if ss.get("app_mode", "home") == "home":
         unsafe_allow_html=True,
     )
 else:
+    if ss.wide:
+        st.markdown(
+            "<style>.block-container { max-width: none; padding-left: 2.2rem; padding-right: 2.2rem; }</style>",
+            unsafe_allow_html=True,
+        )
     st.markdown(
         '<div class="eyebrow">Babel-Distillery</div>'
         '<div class="hero">原文を<b>蒸留</b>し、Vault で<b>熟成</b>させる。</div>'
@@ -453,10 +476,15 @@ else:
         f'新出単語は {settings.quiz_batch_size} 語ごとに確認テストへ。</div>',
         unsafe_allow_html=True,
     )
-app_mode = st.segmented_control(
-    "モード", ["home", "analyze", "quiz"], default="home", required=True, key="app_mode",
-    format_func={"home": "ホーム", "analyze": "解析", "quiz": "確認テスト"}.get, label_visibility="collapsed",
-)
+c_mode, c_wide = st.columns([4, 1], vertical_alignment="center")
+with c_mode:
+    app_mode = st.segmented_control(
+        "モード", ["home", "analyze", "quiz"], default="home", required=True, key="app_mode",
+        format_func={"home": "ホーム", "analyze": "解析", "quiz": "確認テスト"}.get, label_visibility="collapsed",
+    )
+if app_mode != "home":
+    c_wide.toggle("全幅", key="wide", on_change=_remember_wide,
+                  help="本文と表をウインドウの横幅いっぱいに広げます。オフにすると読みやすい幅（1120px）に戻ります")
 if app_mode == "home":
     if ss.flash:
         kind, msg = ss.flash
