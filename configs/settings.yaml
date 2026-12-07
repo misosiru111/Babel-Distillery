@@ -3,6 +3,13 @@
 #  環境変数（.env）が設定されている場合はそちらが優先されます。
 # ===========================================================================
 
+storage:
+  # 学習データ（文章・単語・文法の用例・確認テスト）を入れる SQLite ファイル。環境変数 BABEL_DB_PATH が優先。
+  # 相対パスはプロジェクトのフォルダーから。git では管理しない
+  db_path: library/babel.db
+
+# 以前の版で書き出した Obsidian Vault（「設定」画面の「Obsidian Vault から取り込む」で読み込む）。
+# 下のフォルダー名と見出しは、取り込むときにノートを探すために使う
 vault:
   # Obsidian Vault のルート。環境変数 VAULT_ROOT_PATH が優先。
   root_path: ""
@@ -31,27 +38,31 @@ llm:
   providers:
     anthropic:
       kind: anthropic       # 公式 anthropic SDK で呼び出す
-      label: Anthropic Claude
+      label: Claude
       base_url: ""          # 空欄 = 既定の https://api.anthropic.com
       api_key_env: ANTHROPIC_API_KEY
+      key_url: https://console.anthropic.com/settings/keys
       default_model: claude-opus-5-5
       models: [claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5, claude-fable-5-2]
     openai:
-      label: OpenAI API
+      label: OpenAI
       base_url: https://api.openai.com/v1
       api_key_env: OPENAI_API_KEY
+      key_url: https://platform.openai.com/api-keys
       default_model: gpt-4.1-mini
       models: [gpt-4.1-mini, gpt-4.1, gpt-4o, gpt-4o-mini]
     gemini:
-      label: Google Gemini (OpenAI互換)
+      label: Gemini          # OpenAI 互換の口で呼ぶ
       base_url: https://generativelanguage.googleapis.com/v1beta/openai/
       api_key_env: GEMINI_API_KEY
+      key_url: https://aistudio.google.com/apikey
       default_model: gemini-2.5-flash
       models: [gemini-2.5-flash, gemini-2.5-pro]
     ollama:
-      label: Ollama (ローカル)
+      label: Ollama          # 自分の PC で動かすモデル
       base_url: http://localhost:11434/v1
       api_key_env: OLLAMA_API_KEY
+      key_url: https://ollama.com/download
       fallback_api_key: ollama
       default_model: qwen2.5:14b
       models: [qwen2.5:14b, llama3.1:8b, gemma2:9b]
@@ -63,6 +74,6 @@ quiz:
   sentences: 5
 
 ui:
-  default_language: latin
+  default_language: latin   # 以前の版の設定（いまはプロフィールの learning の先頭が既定）
   # 原文の最大文字数（長すぎる入力でのタイムアウト防止）
   max_input_chars: 4000

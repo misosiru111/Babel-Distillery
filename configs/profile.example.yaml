@@ -1,19 +1,18 @@
 # ===========================================================================
-#  学習者プロフィール
-#    primary          : 主訳（軸）の言語
-#    known_languages  : すでに読める言語。解析する言語に近い順に副訳として表示される
-#                       level は副訳の難しさの目安になり、その言語の文章を解析するときは
-#                       「このレベルで未知の語」だけを新出単語として拾う基準にもなる
-#                       stage は自己申告の段階（0〜5）。ホーム画面の地図で、確認テストの結果が
-#                       まだ少ない言語の到達度の下限になる
-#    max_sub_translations: 副訳の最大数
-#  サイドバーの「学習者プロフィール」からも編集できます（保存先は profile.yaml）。
-#  このファイルは初期値の例。profile.yaml が無いときに読まれます。
+#  学習者プロフィールの例（configs/profile.yaml が無いときは、起動時に初期設定が始まります）
+#  Example learner profile. Without configs/profile.yaml the app starts its setup.
 # ===========================================================================
 
+ui_language: ja
 primary: japanese
+learning:
+- latin
+- english
 known_languages:
-  - language: english
-    level: TOEIC 700 程度（日常的な文章なら辞書なしで読める）
-    stage: 4
+- language: english
+  level: TOEIC 700 程度（日常的な文章なら辞書なしで読める）
+  stage: 4
 max_sub_translations: 2
+llm:
+  provider: anthropic
+  model: claude-opus-5-5

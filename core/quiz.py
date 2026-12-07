@@ -3,10 +3,10 @@
 1 回のテスト = 対象の語（既定 10 語）について 2 方向（学習言語→主言語、主言語→学習言語）。
 各方向に「単語 10 問」＋「既知の語でできた短文の穴埋め 5 問」。
 
-- 作成: LLM が出題と許容解（表記ゆれ・言い換え）を作る → JSON とノートを 50_Tests/{言語}/ に保存
+- 作成: LLM が出題と許容解（表記ゆれ・言い換え）を作る → 学習データ（core/store.py）に保存
 - 採点: アプリが正規化して許容解と照合（長音記号・大文字小文字・かなの種類・送り仮名の揺れ等）。
         照合できなかった解答は「惜しい」の判定や、LLM による再判定・自己判定で救済できる
-- 記録: 受験結果を JSON とノートの「記録」に追記
+- 記録: 受験結果を学習データに追記（間違えた問題は「誤答集」に並ぶ）
 """
 
 from __future__ import annotations
@@ -16,28 +16,17 @@ import difflib
 import json
 import re
 import unicodedata
-from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field
 
 from core.config_loader import LanguageConfig, Settings
+from core.i18n import t as _t
 from core.llm_analyzer import LLMError, LLMSettings, call_structured
-from core.obsidian_writer import (
-    VaultError,
-    _append_to_section,
-    _atomic_write,
-    _dump_fm,
-    _join,
-    _note_path,
-    _read,
-    _split,
-    pathlink,
-    resolve_vault,
-    tests_subdir,
-    words_subdir,
-)
-from core.vocab import WordInfo, fold, scan_words, untested
+from core.vocab import WordInfo, fold, untested
+
+if TYPE_CHECKING:
+    from core.store import Store
 
 Direction = Literal["to_primary", "to_target"]
 DIRECTIONS: tuple[Direction, Direction] = ("to_primary", "to_target")
@@ -50,6 +39,7 @@ class Blank(BaseModel):
     answer: str
     accept: list[str] = Field(default_factory=list)
     hint: str = ""
+    cue: str = ""  # 文の問題: 出題する文（prompt）のうち、この空欄に当たる部分（下線と番号を付けて見せる）
 
 
 class Item(BaseModel):
@@ -60,6 +50,7 @@ class Item(BaseModel):
     blanks: list[Blank]
     word: str = ""  # 単語問題の対象語（辞書形）
     targets: list[str] = Field(default_factory=list)  # 文の空欄に入る対象語（辞書形）
+    gloss: str = ""  # 文の問題: 知らないかもしれない語の意味（ヒントを開いたときだけ見せる）
 
 
 class Part(BaseModel):
@@ -82,7 +73,7 @@ class Attempt(BaseModel):
 
 
 class Quiz(BaseModel):
-    id: str  # ファイル名（拡張子なし）
+    id: str  # 例: 確認テスト 001
     number: int
     language: str
     primary: str
@@ -90,7 +81,7 @@ class Quiz(BaseModel):
     labels: dict[str, str]  # 方向 → 表示名（例: 羅→和）
     words: list[str]
     word_keys: list[str]
-    word_stems: list[str]
+    word_stems: list[str]  # 以前の版の単語ノート名（いまは辞書形と同じ）
     parts: list[Part]
     attempts: list[Attempt] = Field(default_factory=list)
 
@@ -130,26 +121,31 @@ class GenWord(BaseModel):
 
 
 class GenBlank(BaseModel):
+    cue: str = Field(description="source のうち、この空欄に当たる部分（source から一字一句そのまま抜き出す）")
     answer: str = Field(description="空欄の正解")
     accept: list[str] = Field(default_factory=list, description="正解にする別の答え")
     hint: str = Field(default="", description="ヒント（文法情報など）。不要なら空文字")
 
 
 class GenSentence(BaseModel):
-    source: str = Field(description="出題する文の全文")
-    template: str = Field(description="source の訳。対象語に当たる部分を {1} {2} … にしたもの")
+    source: str = Field(description="出題する文の全文（訳や意味の注記は入れない）")
+    template: str = Field(description="source の訳。対象語に当たる部分を {1} {2} … にしたもの（ヒントとしてだけ見せる）")
     blanks: list[GenBlank] = Field(description="{1} {2} … の順の空欄")
     targets: list[str] = Field(default_factory=list, description="空欄にした対象語の辞書形（空欄の順）")
+    gloss: str = Field(default="", description="知らないかもしれない語の意味（「語＝意味」を「、」区切り）。なければ空文字")
 
 
 class GenQuiz(BaseModel):
     words: list[GenWord]
-    to_primary: list[GenSentence]
-    to_target: list[GenSentence]
+    to_primary: list[GenSentence] = Field(
+        description="学習言語→主言語の文の問題。source は学習言語の文、template と answer は主言語")
+    to_target: list[GenSentence] = Field(
+        description="主言語→学習言語の文の問題。source は主言語の文（学習言語の文は入れない）、template と answer は学習言語")
 
 
-def _system_prompt(lang: LanguageConfig, primary: str, n_words: int, n_sent: int) -> str:
+def _system_prompt(lang: LanguageConfig, primary: str, n_words: int, n_sent: int, native_en: str = "") -> str:
     entry = lang.dictionary_entry.strip() or "その言語の辞書の見出しの慣習に従う。"
+    tl = lang.display_name.rsplit("—", 1)[-1].strip() or lang.display_name  # 「Latina — ラテン語」→「ラテン語」
     return f"""あなたは{lang.display_name}の教師です。{primary}を母語とする初学者のために、新しく覚えた単語の確認テストを作ります。
 テストは記述式で、学習者が自分で答えを書きます。採点はアプリが正解と許容解（accept）との照合で行うため、
 正解として認めるべき別の答えを accept に十分に入れてください。長音記号などの発音区別符号の有無、大文字・小文字、
@@ -164,18 +160,32 @@ def _system_prompt(lang: LanguageConfig, primary: str, n_words: int, n_sent: int
 - cue: {primary}→学習言語の問題で見せる手がかり。意味に品詞などを添え、答えが 1 語に絞れるようにする。
 - lemma_accept: 辞書形として正解にする別の書き方（綴りの異形など）。なければ空配列。
 
-## 文の穴埋め（to_primary と to_target を各 {n_sent} 文）
-- 学習者がすでに知っている語（known_words）と今回の語を中心に、4〜10 語程度の短い文を作る。
-  それ以外の語はごく基本的なものに限り、学習言語で書かれた文（to_primary の source）では、その語の直後に（意味）を添える。
-- 今回の語がそれぞれの方向でなるべく 1 回ずつ空欄になるようにする（1 文に空欄 1〜3 個）。
+## 文の問題（to_primary と to_target を各 {n_sent} 文）
+学習者には source の文だけを見せ、今回の語に当たる部分（blanks[].cue）に下線と番号を付けて、その部分を訳させる。
+template（訳文の枠）・hint・gloss は、学習者がヒントを開いたときだけ表示するので、source だけで答えが分かってしまわないようにする。
+- 学習者がすでに知っている語（known_words）と今回の語を中心に、4〜10 語程度の短い文を作る。それ以外の語はごく基本的なものに限る。
+- source には訳・意味・読みなどの注記（括弧書きなど）を入れない。学習者が知らないかもしれない語の意味は gloss に書く。
+- 今回の語がそれぞれの方向でなるべく 1 回ずつ問われるようにする（1 文に 1〜3 個）。
 - 学習者が出会った文（context）を参考にしてよいが、そのまま写さず語順や語形を少し変える。
-- to_primary: source は学習言語の文。template はその{primary}訳で、今回の語に当たる部分だけを {{1}} {{2}} … にする。
-  blanks[].answer はその部分の訳、accept は別の自然な訳し方。
-- to_target: source は{primary}の文。template はその学習言語訳で、今回の語を文中で必要な形（活用・曲用した形）のまま
-  {{1}} {{2}} … にする。blanks[].answer はその語形。accept は他にも文法的に正しい語形があれば。
-  hint には文法情報（例: 命令法・2人称単数、複数・対格）だけを書き、辞書形や意味は書かない。
-- template の {{n}} と blanks の並びを一致させ、各文の中で 1 から順に番号を振る。targets には空欄の対象語の辞書形を空欄の順に入れる。
-- 出題の文・訳はどちらも文法的に正しく自然なものにする。"""
+- blanks[].cue: source のうち、その空欄に当たる部分を source から一字一句そのまま抜き出す（互いに重ならないように）。
+- source に答え（blanks[].answer）を書かない。答えが source に書かれている空欄は、アプリが問題から外す。
+- to_primary（{tl}→{primary}）: source は{tl}の文で、cue はその中の今回の語（文中の語形のまま）。
+  template はその{primary}訳で、今回の語に当たる部分だけを {{1}} {{2}} … にする。blanks[].answer はその部分の{primary}訳、
+  accept は別の自然な訳し方。
+- to_target（{primary}→{tl}）: source は必ず{primary}の文にする（{tl}の文を source に入れない）。
+  cue はその中の、今回の語に当たる{primary}の語句。template はその{tl}訳で、今回の語を文中で必要な形
+  （活用・曲用した形）のまま {{1}} {{2}} … にする。blanks[].answer はその{tl}の語形。
+  accept は他にも文法的に正しい語形があれば。hint には文法情報（例: 命令法・2人称単数、複数・対格）だけを書き、辞書形や意味は書かない。
+- source と template は同じ内容の正確な訳どうしにする。時制・人称・数・格もずれないようにする。
+  句読点はそれぞれの言語の書き方にする（訳文の枠に元の言語の句読点を持ち込まない）。
+- 各文の中で、空欄の番号は source の中での cue の並び（左から）の順に 1 から振り、template の {{n}} と blanks をそれに合わせる。
+  targets には空欄の対象語の辞書形を空欄の順に入れる。
+- 出題の文・訳はどちらも文法的に正しく自然なものにする。""" + (
+        f"""
+
+## Output language
+- Write entry notes, meanings, cues, translations and hints in {native_en} ({primary}). Keep words of the language being learned as they are."""
+        if native_en and native_en != "Japanese" else "")
 
 
 def _user_prompt(batch: list[WordInfo], known: list[str]) -> str:
@@ -202,22 +212,102 @@ def _variants(text: str) -> list[str]:
     return list(dict.fromkeys([text.strip(), *parts])) if text.strip() else []
 
 
-def _clean_sentence(g: GenSentence, idx: int) -> Item | None:
-    """{n} と blanks の対応を整える。対応がとれなければ None。"""
+def _words(s: str, eq: list[list[str]] | tuple = ()) -> str:
+    """答えが文に書かれているかを調べるための形: 語を空白 1 つで区切り、前後にも空白を付ける。"""
+    s = fold(unicodedata.normalize("NFKC", s or ""), eq)
+    s = "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in s)  # カタカナ → ひらがな
+    return " " + " ".join(re.findall(r"\w+", s)) + " "
+
+
+def shows_answer(source: str, answer: str, eq: list[list[str]] | tuple = ()) -> bool:
+    """出題する文（source）に答えがそのまま書かれている（括弧書きの注記も含む）。
+
+    ラテン文字などは語の単位で、かな・漢字は部分一致で調べる。
+    """
+    a = _words(answer, eq)
+    if not a.strip():
+        return False
+    src = _words(source, eq)
+    return (a.strip() in src.replace(" ", "")) if _is_ja(a) else (a in src)
+
+
+def _clean_sentence(g: GenSentence, idx: int, eq: list[list[str]] | tuple = ()) -> Item | None:
+    """{n} と blanks の対応を整える。対応がとれなければ None。
+
+    - 答え（や許容解）が出題する文に書かれている空欄は問わない（訳文の枠には答えを埋めておく）。
+      和文の問題に学習言語の文が入ってしまった、出題の文に訳の注記を付けてしまった、などを防ぐ。
+    - 下線（cue）がすべて見つかれば、番号を出題する文の中の並び（左から）に振り直す。
+    """
+    source = g.source.strip()
     found = [int(m) for m in re.findall(r"\{(\d+)\}", g.template)]
     order = [k for k in dict.fromkeys(found) if 1 <= k <= len(g.blanks)]
-    if not order or not g.source.strip():
+    if not order or not source:
         return None
-    renum = {old: new for new, old in enumerate(order, 1)}
-    template = re.sub(r"\{(\d+)\}", lambda m: f"{{{renum[int(m.group(1))]}}}" if int(m.group(1)) in renum else "…",
-                      g.template)
-    blanks = [Blank(answer=g.blanks[k - 1].answer.strip(), accept=[a for a in g.blanks[k - 1].accept if a.strip()],
-                    hint=g.blanks[k - 1].hint.strip()) for k in order]
-    if any(not b.answer for b in blanks):
+    gb = {k: g.blanks[k - 1] for k in order}
+    if any(not gb[k].answer.strip() for k in order):
         return None
-    targets = [g.targets[k - 1] for k in order if k - 1 < len(g.targets)]
-    return Item(id=f"s{idx}", kind="sentence", prompt=g.source.strip(), template=template, blanks=blanks,
-                targets=targets)
+    keep = [k for k in order
+            if not any(shows_answer(source, a, eq) for a in [gb[k].answer, *gb[k].accept] if a.strip())]
+    if not keep:
+        return None
+    spans = cue_spans(source, [gb[k].cue.strip() for k in keep])
+    if spans is not None:
+        keep = [k for _, k in sorted(zip((a for a, _ in spans), keep))]
+    renum = {old: new for new, old in enumerate(keep, 1)}
+
+    def blank(m: re.Match) -> str:
+        k = int(m.group(1))
+        return f"{{{renum[k]}}}" if k in renum else gb[k].answer.strip() if k in gb else "…"
+
+    template = re.sub(r"\{(\d+)\}", blank, g.template)
+    blanks = [Blank(answer=gb[k].answer.strip(), accept=[a for a in gb[k].accept if a.strip()],
+                    hint=gb[k].hint.strip(), cue=gb[k].cue.strip() if spans is not None else "") for k in keep]
+    targets = [g.targets[k - 1] for k in keep if k - 1 < len(g.targets)]
+    return Item(id=f"s{idx}", kind="sentence", prompt=source, template=template, blanks=blanks,
+                targets=targets, gloss=_clean_gloss(g.gloss, blanks, eq))
+
+
+def _clean_gloss(gloss: str, blanks: list[Blank], eq: list[list[str]] | tuple = ()) -> str:
+    """語の意味の補足から、空欄の答えや下線の語そのものの意味を書いてしまったものを外す。"""
+    out = []
+    for entry in re.split(r"[、,，;；]", gloss or ""):
+        entry = entry.strip()
+        if not entry:
+            continue
+        head = re.split(r"[＝=:：]", entry, maxsplit=1)[0]
+        if any(shows_answer(entry, a, eq) for b in blanks for a in [b.answer, *b.accept] if a.strip()):
+            continue
+        if any(b.cue and _words(b.cue, eq).strip() == _words(head, eq).strip() for b in blanks):
+            continue
+        out.append(entry)
+    return "、".join(out)
+
+
+def cue_spans(prompt: str, cues: list[str]) -> list[tuple[int, int]] | None:
+    """各空欄の手がかり（cue）の、出題する文の中での位置（重ならないように前から探す）。
+
+    どれか 1 つでも見つからなければ None（以前の版のテストなど。訳文の枠を見せて出題する）。
+    """
+    if not cues or any(not c for c in cues):
+        return None
+    taken: list[tuple[int, int]] = []
+    pos = 0
+    for c in cues:
+        at = prompt.find(c, pos)
+        if at < 0:  # 訳文の語順で並んでいることもあるので、重ならない位置を最初から探し直す
+            at = next((i for i in _finds(prompt, c) if all(i + len(c) <= a or i >= b for a, b in taken)), -1)
+        if at < 0:
+            return None
+        taken.append((at, at + len(c)))
+        pos = at + len(c)
+    return taken
+
+
+def _finds(s: str, sub: str):
+    i = s.find(sub)
+    while i >= 0:
+        yield i
+        i = s.find(sub, i + 1)
 
 
 def build_quiz(
@@ -242,11 +332,11 @@ def build_quiz(
             blanks=[Blank(answer=w.lemma, accept=list(dict.fromkeys(g.lemma_accept if g else [])))],
         ))
     for j, s in enumerate(gen.to_primary, 1):
-        it = _clean_sentence(s, j)
+        it = _clean_sentence(s, j, lang.answer_equivalents)
         if it:
             to_p.append(it)
     for j, s in enumerate(gen.to_target, 1):
-        it = _clean_sentence(s, j)
+        it = _clean_sentence(s, j, lang.answer_equivalents)
         if it:
             to_t.append(it)
     return Quiz(
@@ -259,29 +349,29 @@ def build_quiz(
 
 def generate_quiz(
     batch: list[WordInfo], known: list[str], *, number: int, lang: LanguageConfig, primary: str,
-    labels: dict[str, str], s: LLMSettings, n_sentences: int = 5,
+    labels: dict[str, str], s: LLMSettings, n_sentences: int = 5, native_en: str = "",
 ) -> Quiz:
     """LLM で確認テストを作る。Raises: LLMError"""
     if not batch:
-        raise LLMError("テストにする単語がありません。")
+        raise LLMError(_t("err.no_quiz_words"))
     gen, _ = call_structured(
-        _system_prompt(lang, primary, len(batch), n_sentences), _user_prompt(batch, known), GenQuiz, s,
-        name="quiz", too_long="テストの出力が長すぎて途中で切れました。もう一度作成してください。",
+        _system_prompt(lang, primary, len(batch), n_sentences, native_en), _user_prompt(batch, known), GenQuiz, s,
+        name="quiz", too_long=_t("err.too_long_quiz"),
     )
     assert isinstance(gen, GenQuiz)
     return build_quiz(gen, batch, number=number, lang=lang, primary=primary, labels=labels)
 
 
 def create_due_quizzes(
-    vault_root: str, settings: Settings, lang: LanguageConfig, *, primary: str, labels: dict[str, str],
-    s: LLMSettings, limit: int = 3,
+    store: "Store", settings: Settings, lang: LanguageConfig, *, primary: str, labels: dict[str, str],
+    s: LLMSettings, limit: int = 3, native_en: str = "",
 ) -> list[Quiz]:
     """未テストの学習中の語が batch_size 以上たまっていれば、その分の確認テストを作って保存する。
 
-    Raises: LLMError / VaultError（それまでに作ったテストは保存済み）
+    Raises: LLMError / StoreError（それまでに作ったテストは保存済み）
     """
-    index = scan_words(vault_root, settings, lang)
-    quizzes = list_quizzes(vault_root, settings, lang.language_name)
+    index = store.load_words(lang)
+    quizzes = store.list_quizzes(lang.language_name)
     pending = untested(index, tested_keys(quizzes))
     size = settings.quiz_batch_size
     made: list[Quiz] = []
@@ -290,31 +380,30 @@ def create_due_quizzes(
         in_batch = {w.key for w in batch}
         known = [w.lemma for w in sorted(index.values(), key=lambda w: -w.no) if w.key not in in_batch][:300]
         quiz = generate_quiz(batch, known, number=next_number(quizzes + made), lang=lang, primary=primary,
-                             labels=labels, s=s, n_sentences=settings.quiz_sentences)
-        save_quiz(vault_root, settings, quiz)
+                             labels=labels, s=s, n_sentences=settings.quiz_sentences, native_en=native_en)
+        store.save_quiz(quiz)
         made.append(quiz)
     return made
 
 
-# ---------------------------------------------------------------------------
-# 保存・読み込み
-# ---------------------------------------------------------------------------
-def _dir(vault: Path, settings: Settings, lang_key: str) -> Path:
-    return vault / tests_subdir(settings, lang_key)
+def remake_quiz(
+    store: "Store", settings: Settings, lang: LanguageConfig, quiz: Quiz, *, primary: str, labels: dict[str, str],
+    s: LLMSettings, native_en: str = "",
+) -> Quiz:
+    """同じ語で確認テストを作り直し、同じ番号で置き換える（そのテストの受験記録は消える）。
 
-
-def list_quizzes(vault_root: str, settings: Settings, lang_key: str) -> list[Quiz]:
-    try:
-        d = _dir(resolve_vault(vault_root), settings, lang_key)
-    except VaultError:
-        return []
-    out = []
-    for p in sorted(d.glob("*.json")) if d.is_dir() else []:
-        try:
-            out.append(Quiz.model_validate_json(p.read_text(encoding="utf-8")))
-        except (OSError, ValueError, ValidationError):
-            continue
-    return sorted(out, key=lambda q: q.number)
+    作成に失敗したら何も変えない。Raises: LLMError / StoreError
+    """
+    index = store.load_words(lang)
+    batch = [index[k] for k in dict.fromkeys(quiz.word_keys) if k in index]
+    if not batch:
+        raise LLMError(_t("err.no_quiz_words"))
+    in_batch = {w.key for w in batch}
+    known = [w.lemma for w in sorted(index.values(), key=lambda w: -w.no) if w.key not in in_batch][:300]
+    new = generate_quiz(batch, known, number=quiz.number, lang=lang, primary=primary, labels=labels, s=s,
+                        n_sentences=settings.quiz_sentences, native_en=native_en)
+    store.replace_quiz(quiz, new)
+    return new
 
 
 def tested_keys(quizzes: list[Quiz]) -> set[str]:
@@ -325,104 +414,45 @@ def next_number(quizzes: list[Quiz]) -> int:
     return max((q.number for q in quizzes), default=0) + 1
 
 
-def _fill(template: str, values: dict[int, str]) -> str:
-    return re.sub(r"\{(\d+)\}", lambda m: values.get(int(m.group(1)), m.group(0)), template)
-
-
 def blank_marks(template: str) -> str:
     """表示用: {1} → ［1］"""
     return re.sub(r"\{(\d+)\}", lambda m: f"［{m.group(1)}］", template)
 
 
-def render_note(quiz: Quiz, settings: Settings) -> str:
-    sub = words_subdir(settings, quiz.language)
-    fm = {
-        "type": "test",
-        "language": quiz.language,
-        "number": quiz.number,
-        "created": quiz.created[:10],
-        "words": quiz.words,
-        "tags": [quiz.language, "test"],
-    }
-    links = " · ".join(pathlink(sub, s) for s in quiz.word_stems)
-    out = [f"# {quiz.id}", "", f"**対象の {len(quiz.words)} 語:** {links}", ""]
-    for part in quiz.parts:
-        out += [f"## {quiz.labels.get(part.direction, part.direction)}", ""]
-        words = [it for it in part.items if it.kind == "word"]
-        sents = [it for it in part.items if it.kind == "sentence"]
-        if words:
-            out.append("### 単語")
-            out += [f"{i}. {it.prompt}" for i, it in enumerate(words, 1)]
-            out.append("")
-        if sents:
-            out.append("### 文")
-            for i, it in enumerate(sents, 1):
-                out.append(f"{i}. {it.prompt}")
-                out.append(f"   → {blank_marks(it.template)}")
-            out.append("")
-        out.append("> [!note]- 解答")
-        for i, it in enumerate(words, 1):
-            b = it.blanks[0]
-            alts = shown_alternatives(b)
-            alt = f"（{' / '.join(alts)}）" if alts else ""
-            out.append(f"> 単語 {i}. **{b.answer}**{alt}")
-        for i, it in enumerate(sents, 1):
-            out.append(f"> 文 {i}. {_fill(it.template, {n: f'**{b.answer}**' for n, b in enumerate(it.blanks, 1)})}")
-        out.append("")
-    out += [f"## {settings.headings.test_log}", ""]
-    return _dump_fm(fm) + "\n".join(out).rstrip("\n") + "\n"
+def fill_template(template: str, values: dict[int, str]) -> str:
+    return re.sub(r"\{(\d+)\}", lambda m: values.get(int(m.group(1)), m.group(0)), template)
 
 
-def save_quiz(vault_root: str, settings: Settings, quiz: Quiz) -> tuple[str, str]:
-    """新しいテストを書き込む（JSON とノート）。既存ファイルは上書きしない。"""
-    vault = resolve_vault(vault_root)
-    md_path, md_rel = _note_path(vault, tests_subdir(settings, quiz.language), quiz.id)
-    js_path = md_path.with_suffix(".json")
-    if md_path.exists() or js_path.exists():
-        raise VaultError(f"{md_rel} はすでにあります。")
-    _atomic_write(js_path, quiz.model_dump_json(indent=1) + "\n", False)
-    _atomic_write(md_path, render_note(quiz, settings), False)
-    return md_rel, md_rel[:-3] + ".json"
-
-
-def record_attempt(vault_root: str, settings: Settings, quiz: Quiz, attempt: Attempt) -> str:
-    """受験結果を JSON とノートの「記録」に追記する。"""
-    vault = resolve_vault(vault_root)
-    md_path, md_rel = _note_path(vault, tests_subdir(settings, quiz.language), quiz.id)
-    js_path = md_path.with_suffix(".json")
-    # JSON は最新を読み直してから追記（別タブでの記録と競合しないように）
-    try:
-        current = Quiz.model_validate_json(js_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError, ValidationError) as e:
-        raise VaultError(f"テストのデータを読めません: {e}") from e
-    current.attempts.append(attempt)
-    _atomic_write(js_path, current.model_dump_json(indent=1) + "\n", False)
-    quiz.attempts = current.attempts
-
+# ---------------------------------------------------------------------------
+# 誤答集
+# ---------------------------------------------------------------------------
+def missed(quiz: Quiz, attempt: Attempt) -> list[dict]:
+    """その受験で正解にならなかった空欄（自己判定・AI 判定で正解にしたものは除く）。"""
     part = quiz.part(attempt.direction)
-    missed: list[str] = []
-    if part:
-        sub = words_subdir(settings, quiz.language)
-        stem_of = dict(zip(quiz.words, quiz.word_stems))
-        for it in part.items:
-            wrong = [n for n, _ in enumerate(it.blanks, 1)
-                     if attempt.marks.get(blank_id(it, n)) != "ok" and blank_id(it, n) not in attempt.judged]
-            if not wrong:
+    out: list[dict] = []
+    if not part:
+        return out
+    for it in part.items:
+        for n, b in enumerate(it.blanks, 1):
+            bid = blank_id(it, n)
+            if attempt.marks.get(bid) == "ok" or bid in attempt.judged:
                 continue
-            for w in ([it.word] if it.kind == "word" else [it.targets[n - 1] for n in wrong if n - 1 < len(it.targets)]):
-                if w and w not in missed:
-                    missed.append(w)
-        missed = [pathlink(sub, stem_of[w]) if w in stem_of else w for w in missed]
-    line = (f"- {attempt.at[:16].replace('T', ' ')} · {quiz.labels.get(attempt.direction, attempt.direction)} · "
-            f"{attempt.score}/{attempt.total}" + (f" · 要復習: {' · '.join(missed)}" if missed else ""))
-    st = _read(md_path)
-    if st.error:
-        raise VaultError(st.error)
-    if st.exists:
-        doc = _split(st.text)
-        doc.body = _append_to_section(doc.body, settings.headings.test_log, [line])
-        _atomic_write(md_path, _join(doc), st.crlf)
-    return md_rel
+            word = it.word if it.kind == "word" else (it.targets[n - 1] if n - 1 < len(it.targets) else "")
+            out.append({
+                "quiz": quiz.id, "number": quiz.number, "direction": attempt.direction,
+                "label": quiz.labels.get(attempt.direction, attempt.direction), "at": attempt.at,
+                "kind": it.kind, "word": word, "prompt": it.prompt,
+                "context": blank_marks(it.template) if it.kind == "sentence" else "", "blank": n,
+                "answer": attempt.answers.get(bid, ""), "correct": b.answer, "mark": attempt.marks.get(bid, "ng"),
+                "item": it, "quiz_obj": quiz,
+            })
+    return out
+
+
+def mistakes(quizzes: list[Quiz]) -> list[dict]:
+    """すべての受験の誤答（新しい順）。"""
+    out = [m for q in quizzes for a in q.attempts for m in missed(q, a)]
+    return sorted(out, key=lambda m: m["at"], reverse=True)
 
 
 # ---------------------------------------------------------------------------
@@ -508,6 +538,7 @@ class Verdicts(BaseModel):
 
 def ai_judge(
     quiz: Quiz, part: Part, answers: dict[str, str], ids: list[str], lang: LanguageConfig, s: LLMSettings,
+    native: tuple[str, str] = ("日本語", "Japanese"),
 ) -> dict[str, Verdict]:
     """Raises: LLMError"""
     rows = []
@@ -518,7 +549,9 @@ def ai_judge(
                 continue
             rows.append({
                 "id": bid,
-                "question": it.prompt if it.kind == "word" else f"{it.prompt} → {blank_marks(it.template)} の ［{n}］",
+                "question": it.prompt if it.kind == "word" else (
+                    f"{it.prompt}（「{b.cue}」の部分）→ {blank_marks(it.template)} の ［{n}］" if b.cue
+                    else f"{it.prompt} → {blank_marks(it.template)} の ［{n}］"),
                 "expected": b.answer, "also_accepted": b.accept, "answer": answers.get(bid, ""),
             })
     if not rows:
@@ -529,7 +562,8 @@ def ai_judge(
         "- 意味・語形が正解（expected / also_accepted）と同じなら正解。表記ゆれ（漢字とかな、送り仮名、長音記号の有無、"
         "大文字小文字）や、意味の変わらない言い換えは正解にする。\n"
         "- 意味が違う、または語形（格・数・人称・時制・法など）が違うものは不正解。\n"
-        "- comment には判定の理由を日本語で 1 文（不正解なら何が違うか）。すべての id について 1 つずつ返す。"
+        f"- comment には判定の理由を{native[0]}で 1 文（不正解なら何が違うか）。すべての id について 1 つずつ返す。\n"
+        f"- Write each comment in {native[1]}."
     )
     out, _ = call_structured(system, json.dumps(rows, ensure_ascii=False, indent=1), Verdicts, s,
                              name="verdicts", effort="low")

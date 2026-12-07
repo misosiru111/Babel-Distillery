@@ -16,6 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from core.config_loader import PROJECT_ROOT, LanguageConfig
+from core.i18n import t as _t
 from core.learner import Profile, Registry
 from core.quiz import DIRECTIONS, Quiz, blank_id
 from core.vocab import WordInfo, fold, lemma_head
@@ -200,17 +201,17 @@ class LangMastery:
     def status(self) -> str:
         """地図のツールチップに出す一言。"""
         if self.primary:
-            return "母語"
+            return _t("stage.native")
         if self.own > 0:
-            s = f"段階{self.stage}"
+            s = _t("stage.n", n=self.stage)
             if self.by_declared:
-                s += "（自己申告）"
+                s += _t("stage.declared")
             elif self.core_size:
-                s += f" · {self.confirmed}/{self.core_size}語"
+                s += f" · {self.confirmed}/{self.core_size}"
             return s
         if self.bridge > 0:
-            return f"{self.bridge_from}から +{self.bridge * STAGES:.1f}段階"
-        return "未踏"
+            return _t("stage.bridge", src=self.bridge_from, n=f"{self.bridge * STAGES:.1f}")
+        return _t("stage.none")
 
 
 def language_mastery(
@@ -262,7 +263,7 @@ def all_mastery(
 ) -> dict[str, LangMastery]:
     """登録簿の言語・アプリで学べる言語・プロフィールの言語すべての到達度。
 
-    states: 言語キー → (単語ノートの索引, 確認テストの一覧)。Vault が無ければ空でよい。
+    states: 言語キー → (単語の索引, 確認テストの一覧)。学習データが無い言語は省いてよい。
     """
     keys = list(dict.fromkeys([profile.primary, *registry.languages, *languages,
                                *(k.language for k in profile.known)]))

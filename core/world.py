@@ -15,7 +15,9 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+from core import i18n
 from core.config_loader import PROJECT_ROOT
+from core.i18n import t as _t
 from core.mastery import STAGES, LangMastery
 
 WORLD_DIR = PROJECT_ROOT / "data" / "world"
@@ -81,21 +83,25 @@ def code_levels(ms: dict[str, LangMastery]) -> dict[str, float]:
 
 
 def people(n: float) -> str:
-    """人数を日本語の単位で（1.2億人、6096万人）。"""
+    """人数を表示言語の単位で（1.2億人 / 120M）。"""
     n = float(n)
-    if n >= 1e8:
-        v = f"{n / 1e8:.1f}".rstrip("0").rstrip(".")
-        return f"{v}億人"
-    if n >= 1e4:
-        return f"{n / 1e4:.0f}万人"
-    return f"{n:.0f}人"
+    if i18n.language() == "ja":
+        if n >= 1e8:
+            return f"{f'{n / 1e8:.1f}'.rstrip('0').rstrip('.')}億人"
+        if n >= 1e4:
+            return f"{n / 1e4:.0f}万人"
+        return f"{n:.0f}人"
+    for unit, v in (("B", 1e9), ("M", 1e6), ("K", 1e3)):
+        if n >= v:
+            return f"{f'{n / v:.1f}'.rstrip('0').rstrip('.')}{unit}"
+    return f"{n:.0f}"
 
 
 def percent(x: float) -> str:
-    """0.952 → 95%、0.0123 → 1.2%、0.004 → 0.4%、0.0004 → 0.1%未満。"""
+    """0.952 → 95%、0.0123 → 1.2%、0.004 → 0.4%、0.0004 → 0.1%未満（<0.1%）。"""
     p = x * 100
     if 0 < p < 0.1:
-        return "0.1%未満"
+        return _t("map.under_01")
     if p >= 99.95 or p == 0:
         return f"{p:.0f}%"
     if p >= 10:
@@ -103,6 +109,16 @@ def percent(x: float) -> str:
     if p >= 1:
         return f"{p:.1f}%"
     return f"{p:.2g}%"
+
+
+def local_names() -> tuple[dict[str, str], dict[str, str]]:
+    """(国名, 言語名) を表示言語で。data/world/names.{表示言語}.json が無ければ日本語の名前。"""
+    _, terr = load_world()
+    p = WORLD_DIR / f"names.{i18n.language()}.json"
+    if i18n.language() != "ja" and p.exists():
+        d = load_json(p.name)
+        return d.get("territories", {}), {**terr["languages"], **d.get("languages", {})}
+    return {c: t["name"] for c, t in terr["territories"].items()}, terr["languages"]
 
 
 def home_country(territories: dict, code: str) -> str:
@@ -120,7 +136,7 @@ def map_payload(ms: dict[str, LangMastery], primary_code: str) -> dict:
     dots, terr = load_world()
     by_code = {m.code: m for m in ms.values()}
     scores = country_scores(terr, code_levels(ms))
-    names = terr["languages"]
+    countries_n, names = local_names()
     countries = {}
     for code, c in scores.items():
         named = [(lc, pct) for lc, pct in c.langs if lc in names or lc in by_code]
@@ -128,9 +144,9 @@ def map_payload(ms: dict[str, LangMastery], primary_code: str) -> dict:
         for lc, pct in named[:TOOLTIP_ROWS]:
             m = by_code.get(lc)
             rows.append([m.name if m else names[lc], percent(pct / 100), round(m.level * STAGES, 3) if m else 0,
-                         m.status() if m else "未踏"])
+                         m.status() if m else _t("stage.none")])
         countries[code] = {
-            "n": c.name, "w": round(c.score, 4), "r": percent(c.score),
+            "n": countries_n.get(code, c.name), "w": round(c.score, 4), "r": percent(c.score),
             "pop": people(c.pop), "reach": people(c.pop * c.raw),
             "rows": rows, "more": len(c.langs) - len(rows),
         }

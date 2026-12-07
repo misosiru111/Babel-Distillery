@@ -13,6 +13,7 @@ import html
 import re
 import unicodedata
 
+from core import i18n
 from core.config_loader import LanguageConfig
 from core.llm_analyzer import AnalysisResult, Segment, Sentence, SubLine
 
@@ -30,8 +31,11 @@ ROLE_COLORS = {
 _FALLBACK = ["#2F5D8A", "#B0432B", "#3B7A57", "#7B5EA7", "#A27B2C", "#2D7D7E", "#8C8C8C"]
 NEUTRAL = "#B5B5B5"
 
-LAYERS = {"color": "色分け", "morph": "語幹・語尾", "group": "句・節", "subs": "副訳", "new": "新出語",
-          "gloss": "逐語訳", "order": "訳す順"}
+LAYERS = ("color", "morph", "group", "subs", "new", "gloss", "order")
+
+
+def layer_label(key: str) -> str:
+    return i18n.t(f"layer.{key}")
 DEFAULT_LAYERS = ["color", "morph", "group", "subs", "new"]
 MAX_GROUP_LEVELS = 3
 
@@ -127,7 +131,7 @@ def render(
     tokens = result.tokens
     n = len(tokens)
     colors = role_colors(lang)
-    role_label = {r.key: r.label for r in lang.sentence_roles}
+    role_label = {r.key: i18n.label("role", r.key, r.label) for r in lang.sentence_roles}
     root_cls = f"ip ip-{uid} " + " ".join(f"L-{k}" for k in layers)
     if n == 0:
         return f'<div class="{root_cls}"><div class="ja-only">{esc(result.translation)}</div></div>{_css(uid, set())}'
@@ -284,17 +288,17 @@ def render(
     # --- 凡例（本文に出てくる役割だけ）
     used = [r for r in lang.sentence_roles if any(t.role == r.key for t in tokens)]
     legend = "".join(
-        f'<span class="lg" data-h="r{r.key}" style="--c:{colors[r.key]}" title="{esc(r.description)}">{esc(r.label)}</span>'
+        f'<span class="lg" data-h="r{r.key}" style="--c:{colors[r.key]}" title="{esc(r.description)}">{esc(role_label[r.key])}</span>'
         for r in used
     )
     if any(is_new):
-        legend += '<span class="lg nwl" title="Vault の単語ノートにまだない語（保存すると新出単語として登録）">新出</span>'
+        legend += f'<span class="lg nwl" title="{esc(i18n.t("il.new_title"))}">{esc(i18n.t("il.new"))}</span>'
     hover_keys |= {f"r{r.key}" for r in used}
     hover_keys |= {f"g{gi}" for gi in range(len(result.groups))}
 
     head = (
         f'<div class="head"><div class="lgd">{legend}</div>'
-        f'<div class="hint">語・訳・括弧にカーソルを合わせると対応と解説を表示</div></div>'
+        f'<div class="hint">{esc(i18n.t("il.hint"))}</div></div>'
     )
     return f'<div class="{root_cls}">{head}{"".join(rows)}</div>{_css(uid, hover_keys)}'
 
@@ -345,7 +349,7 @@ def _token_html(
     rl = f'<span class="trl" style="--c:{color}">{esc(role_label.get(role, ""))}</span>' if role else ""
     lines.append(f'<span class="t1">{head}{rl}</span>')
     if is_new:
-        lines.append('<span class="t6">● 新出単語</span>')
+        lines.append(f'<span class="t6">● {esc(i18n.t("il.new_word"))}</span>')
     if grammar_key and cells.get(grammar_key):
         lines.append(f'<span class="t2">{esc(cells[grammar_key])}</span>')
     if meaning_key and cells.get(meaning_key):
@@ -353,10 +357,10 @@ def _token_html(
     if tok.ending_note:
         lines.append(f'<span class="t4">{esc(tok.ending_note)}</span>')
     if tok.roots:
-        lines.append(f'<span class="t5"><em>語根</em>{esc(" ・ ".join(tok.roots))}</span>')
+        lines.append(f'<span class="t5"><em>{esc(i18n.t("il.roots"))}</em>{esc(" ・ ".join(tok.roots))}</span>')
     for c in extra_cols:
         if cells.get(c.key):
-            lines.append(f'<span class="t5"><em>{esc(c.label)}</em>{esc(cells[c.key])}</span>')
+            lines.append(f'<span class="t5"><em>{esc(i18n.label("col", c.key, c.label))}</em>{esc(cells[c.key])}</span>')
     tip = f'<span class="tip">{"".join(lines)}</span>'
 
     gloss = _short_gloss(cells.get(meaning_key, "")) if meaning_key else ""
@@ -375,7 +379,7 @@ def _token_html(
             if g.note:
                 gtip.append(f'<span class="t3">{esc(g.note)}</span>')
             if g.topic:
-                gtip.append(f'<span class="t5"><em>文法ノート</em>{esc(g.topic)}</span>')
+                gtip.append(f'<span class="t5"><em>{esc(i18n.t("il.grammar"))}</em>{esc(g.topic)}</span>')
             inner = f'<span class="lb">{esc(g.label)}</span><span class="tip">{"".join(gtip)}</span>'
         grs.append(f'<span class="gr"><span class="gp {kind}" data-h="g{gi}" data-gp="g{gi}">{inner}</span></span>')
 

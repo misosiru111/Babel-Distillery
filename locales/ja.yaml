@@ -1,0 +1,352 @@
+# 画面の文言（日本語）。キーは en.yaml と同じ。{n} などは差し込み。
+app:
+  tagline: 原文を蒸留し、単語帳と文法書で熟成させる。
+  language: 学ぶ言語
+  wide: 全幅
+  wide_help: 本文と表をウインドウの横幅いっぱいに広げます。オフにすると読みやすい幅に戻ります
+  no_language: 学ぶ言語がまだありません。「設定」で選んでください。
+
+nav:
+  setup: はじめに
+  home: ホーム
+  home_help: 世界地図で、学んだ言語で話が通じる人の広がりと、言語ごとの到達度を見ます。
+  read: 読む
+  read_help: 原文を貼り付けて、訳・品詞分解・語根・構文を解析し、単語帳と文法書に保存します。
+  words: 単語
+  words_help: 出会った単語を辞書のように引けます。語形・用例・語根・テストの成績を見られます。
+  grammar: 文法
+  grammar_help: 固定の目次で、語形変化・語順・構文を引ける自分の文法書です。
+  quiz: テスト
+  quiz_help: 新出単語がたまるごとにできる記述式の確認テストと、誤答集です。
+  settings: 設定
+  settings_help: 言語・解析に使うAI・学習データの設定です。
+
+common:
+  save: 保存
+
+stage:
+  native: 母語
+  n: 段階{n}
+  declared: （自己申告）
+  bridge: "{src}から +{n}段階"
+  none: 未踏
+
+home:
+  languages: Languages
+  next: 次の段階まであと{n}語
+  howto_title: 地図の見方
+  howto: |
+    - **国の白さ**：その国で話が通じる人の割合です。言語ごとの話者の割合とあなたの到達度から計算します（1 − Π（1 − 話者の割合 × 到達度））。
+    - **到達度**：言語ごとのコア語彙（よく使われる順の基本語）のうち、確認テストで両方向とも正解した語と「既知」にした語を数えます。全体の1/16・1/8・1/4・1/2・全部で段階1〜5です。
+    - **橋渡し**：近い言語（ラテン語とイタリア語など）の到達度が、まだ学んでいない言語に少しだけ上乗せされます（最大で1段階分）。
+    - **自己申告の段階**：すでに読める言語は、「設定」で申告した段階を下限にします。
+    - **WORLD REACH**：世界の人口のうち、あなたと話が通じる人の割合です。
+
+    データ：地図 Natural Earth（パブリックドメイン）、国ごとの言語の話者の割合 Unicode CLDR、コア語彙 DCC Latin Core Vocabulary（CC BY-SA）・New General Service List 1.2（CC BY-SA 4.0）。
+
+map:
+  zoom_in: 拡大
+  zoom_out: 縮小
+  fit: 全体
+  fit_title: 世界全体を表示
+  hint: ホイールで拡大・ドラッグで移動
+  none: 未踏
+  full: 踏破
+  more: ほか{n}言語
+  foot: 人口{pop} · 通じる人{reach}
+  hud: 世界人口{total}のうち、話が通じる人{reached}
+  fs: 全画面
+  fs_exit: 戻る
+  fs_title: 地図を全画面で表示
+  fs_exit_title: 全画面を終了（Esc）
+  under_01: 0.1%未満
+
+read:
+  alt_words: 品詞分解の表（{n}語）。セルを直接直せます
+  alt_roots: 語根の表（{n}件）
+  alt_grammar: 文法の用例の表（{n}件）
+  source: 原文
+  placeholder: 読みたい文章を貼り付け
+  title: 出典
+  title_ph: 出典（作品名）
+  title_help: 保存するときにまとめる出典。単語や文法の用例に、どこで出会ったかとして表示されます
+  options: 解析の設定
+  subs: 副訳
+  subs_none: 副訳なし
+  subs_help: 母語の訳に並べる、読める言語の訳。解析する言語に近い順（数値は類似度）
+  allow_dup: 同じ原文でも別の文章として保存
+  allow_dup_help: 同じ出典に同じ原文があっても、文章を追加します
+  saved_texts: 保存した文章（{n}）
+  open: 開く
+  paste: 貼り付け
+  paste_failed: クリップボードを読み取れませんでした。Ctrl+Vで貼り付けてください。
+  paste_empty: クリップボードが空です。
+  clear: クリア
+  sample: 例文で試す
+  run: 解析
+  running: "{model}で解析中…"
+  too_long: 原文が長すぎます（{n}文字）。{max}文字以内に区切ってください。
+  no_key: AIのAPIキーが未設定です。「設定」で入力してください。
+  no_result: この文章には解析結果が残っていません。
+  other_language: この解析結果は{name}の設定で作成されています。
+  layers: 表示
+  tab_words: 語
+  tab_roots: 語根
+  tab_grammar: 文法
+  tab_translation: 訳文
+  col_new: 新出
+  col_new_help: 単語帳にまだない語。保存すると新出単語として登録し、確認テストに出します。知っている語はチェックを外すと「既知」として登録されます
+  col_roots: 語根
+  col_roots_help: カンマ区切り。「語根」タブの名前と一致させてください
+  root: 語根
+  root_meaning: 意味
+  cognates: 関連語
+  cognates_help: "「 / 」区切り"
+  origin: 語源
+  derived: 派生語
+  topic: 構文パターン
+  item: 文法の目次
+  item_help: 「文法」画面のどの見出しに入れるか。未分類はあとで振り分けられます
+  explanation: 解説
+  example: 用例
+  b_new: 新出{n}
+  b_new_help: 保存すると単語帳に登録する語（行間訳の●）
+  b_known: 既知{n}
+  b_grammar: 文法{n}
+  b_roots: 語根{n}
+  b_quiz: テスト{n}回分を作成
+  b_to_quiz: テストまであと{n}語
+  b_untested: 未テスト{n}
+  saved_badge: 保存済み
+  save: 保存
+  need_title: 出典を入れてください
+  saved_toast: 「{title}」に保存しました
+  making_quiz: 確認テストを作成中…
+  quiz_failed: "保存は完了しました。確認テストは作成できませんでした（{msg}）。"
+  chars: "{n}文字"
+
+layer:
+  color: 色分け
+  morph: 語幹・語尾
+  group: 句・節
+  subs: 副訳
+  new: 新出語
+  gloss: 逐語訳
+  order: 訳す順
+
+il:
+  new: 新出
+  new_title: 単語帳にまだない語（保存すると新出単語として登録）
+  new_word: 新出単語
+  hint: 語・訳・括弧にカーソルを合わせると対応と解説を表示
+  roots: 語根
+  grammar: 文法
+
+words:
+  empty: まだ単語がありません。「読む」で解析した文章を保存すると、ここに並びます。
+  no_match: 当てはまる語がありません。
+  search: 検索
+  search_ph: 見出し語・意味・語形・語根
+  status: 状態
+  learning: 学習中
+  known: 既知
+  pos: 品詞
+  pos_ph: 品詞
+  sort: 並べ替え
+  sort_no: 登録順
+  sort_abc: ABC順
+  sort_core: コア語彙順
+  sort_miss: 誤答の多い順
+  sort_seen: 出会った回数順
+  table_alt: 単語帳（{n}語）。行を選ぶと詳細が出ます
+  c_lemma: 見出し語
+  c_pos: 品詞
+  c_meaning: 意味
+  c_status: 状態
+  c_seen: 出会い
+  c_seen_help: 保存した文章でこの語に出会った回数
+  c_test: テスト
+  c_test_help: 確認テストの単語問題で正解した方向（{a} / {b}）
+  c_miss: 誤答
+  c_miss_help: 確認テストで正解にならなかった回数
+  c_core: コア順位
+  c_core_help: コア語彙（よく使われる順の基本語）での順位。空欄はコア語彙にない語
+  c_roots: 語根
+  forms: 出会った語形
+  examples: 用例（{n}）
+  tests: 確認テスト
+  roots: 語根
+  family: "同じ語根:"
+  memo: メモ
+  memo_ph: 覚え方・気づいたことなど
+
+grammar:
+  alt_reassign: 用例と見出しの表（{n}件）。見出しの列で振り分け直せます
+  empty: まだ用例がありません。「読む」で解析した文章を保存すると、構文パターンごとにたまります。
+  no_catalog: この言語には文法の目次がないため、解析で付いた構文パターンの名前ごとにまとめています
+  search: 検索
+  search_ph: 見出し・説明・用例
+  n_ex: 用例
+  n_forms: 語形
+  unsorted: 未分類
+  unsorted_items: 見出しに振り分けていない用例
+  unsorted_help: 解析のときに目次のどの見出しにも当てはまらなかった用例です。「文法の目次」の列で振り分けて保存すると、その見出しに移ります
+  reassign: 見出しを振り分け直す
+  reassign_save: 振り分けを保存（{n}）
+  old_memos: 旧ノートのメモ
+  words_of_type: この型の語（{n}）
+  memo_ph: 覚え方・例外・気づいたことなど
+
+quiz:
+  name: テスト{n}
+  view: 表示
+  take: テスト
+  mistakes: 誤答集（{n}）
+  next: 次のテストまで {n} / {size}
+  next_help: 新出単語がこの数たまると、確認テストができます
+  make: テストを作成（{n}語）
+  making: 確認テストを作成中…
+  made: 確認テストを{n}つ作成しました
+  remake: 作り直す
+  remake_help: 同じ単語でこのテストを作り直します。AIを1回呼び出し、このテストの解答の記録は消えます。
+  remaking: テストを作り直しています…
+  remade: テスト{n}を作り直しました
+  nothing: 作成するテストはありません。
+  empty: 新出単語があと{n}語たまると、確認テストができます。
+  untaken: 未受験
+  pick: テスト
+  hint: ヒント
+  hint_help: 訳文の枠・文法情報・知らないかもしれない語の意味を表示します
+  answer: 答え
+  sentences: 文 — 下線の部分を訳す
+  grade: 採点
+  by_self: 自己判定で正解
+  by_ai: AI判定で正解
+  near: 惜しい
+  self_ok: 正解にする
+  self_ok_help: 表記ゆれ・言い換えなどで、自分の答えも正しいと判断したとき
+  breakdown: 単語 {w}/{wt} · 文 {s}/{st}
+  ai_judge: AIに再判定（{n}）
+  ai_judge_help: 照合できなかった解答が、言い換えや表記ゆれとして正しいかをAIに判定してもらいます
+  judging: 判定中…
+  retry: もう一度
+  record: 結果を記録
+  recorded: 記録済み
+  record_help: 受験の記録を保存します。間違えた問題は誤答集に並びます
+  recorded_toast: 記録しました（{got}/{total}）
+  no_mistakes: まだ誤答はありません。
+  all_solved: 克服していない誤答はありません。
+  mistake_stats: 誤答{n}件 · {w}語 · 克服{s}語
+  hide_solved: 克服した語を隠す
+  hide_solved_help: その後のテストで、同じ方向の単語問題に正解した語を隠します
+  k_question: 問題
+  k_answer: 自分の答え
+  k_correct: 正解
+  drill: 誤答だけで練習（{n}問・記録しません）
+  check: 答え合わせ
+
+set:
+  alt_known: 読める言語とレベル・段階の表
+  tab_lang: 言語
+  tab_ai: AI
+  tab_data: 学習データ
+  ui: 表示言語
+  native: 母語
+  native_help: 訳・意味・解説はこの言語で書かれます
+  learning: 学ぶ言語
+  learning_help: 先頭の言語が既定になります。どの言語でも解析・単語帳・テストを使えます
+  learning_ph: 言語を選ぶ
+  star: ★ 文法書の目次・コア語彙リスト付き
+  known: 読める言語
+  level: レベル
+  level_help: 副訳の難しさの目安（例：TOEIC 700程度）
+  stage: 段階
+  stage_help: 自己申告の段階（0〜5）。確認テストの結果がたまるまでの、地図の到達度の目安になります
+  max_subs: 副訳の最大数
+  max_subs_help: 解析のときに並べる、読める言語の訳の数
+  saved: 保存しました
+  provider: AIの種類
+  api_key: APIキー
+  api_key_help: このPCの.envに{env}として保存されます（gitでは管理しません）
+  key_saved: 保存済み（変えるときだけ入力）
+  key_optional: 不要
+  model: モデル
+  model_help: 一覧にないモデル名は直接入力できます
+  advanced: 詳細
+  base_url_help: OpenAI互換のエンドポイントなど、既定と違う接続先を使うとき
+  effort_help: 推論の深さ。高いほど精密ですが、時間と費用が増えます
+  timeout: タイムアウト（秒）
+  test: 接続テスト
+  testing: 接続中…
+  testing_model: "{model}に問い合わせ中…"
+  test_ok: 接続できました（{n}モデル）
+  test_busy: 接続はできましたが、{model}はいま混雑していて応答しません。時間をおくか、別のモデルを選んでください。
+  key_note: 解析ごとに、選んだAIのAPI利用料がかかります。
+  counts_alt: 言語ごとの単語と文章の数
+  c_lang: 言語
+  c_words: 単語
+  c_texts: 文章
+  import: Obsidian Vaultから取り込む
+  import_help: 以前の版で書き出したVaultの単語・確認テスト・文章・文法・語根を取り込みます。何度実行しても重複せず、Vaultのファイルは変更しません。
+  vault_path: Vaultのフォルダー
+  import_run: 取り込む
+  importing: 取り込み中…
+  imported: "取り込みました: {got}"
+  import_none: 新しく取り込むものはありませんでした
+  skipped: 読めなかったファイル{n}件
+  redo_setup: 初期設定をやり直す
+
+import:
+  words: 単語
+  words_existing: 登録済みの単語
+  occurrences: 出会い
+  quizzes: 確認テスト
+  attempts: 受験記録
+  texts: 文章
+  forms: 語形
+  grammar: 文法の用例
+  grammar_unsorted: うち未分類
+  memos: メモ
+  roots: 語根
+
+setup:
+  welcome: 読みたい文章をAIが訳と品詞分解にし、出会った単語と文法が、自分だけの辞書と文法書になります。
+  start: はじめる
+  next: 次へ
+  back: 戻る
+  skip: スキップ
+  finish: はじめる
+  q_native: あなたの母語は？
+  q_native_sub: 訳・意味・解説はこの言語で書かれます。
+  q_learn: 何を学びますか？
+  q_known: ほかに読める言語は？
+  q_known_sub: 母語の訳に並べて、理解の手がかりにします（あとで変えられます）。
+  q_ai: 解析に使うAI
+  q_ai_sub: APIキーはこのPCにだけ保存されます。あとで「設定」から変えられます。
+  get_key: APIキーを取得
+
+err:
+  empty_source: 原文が空です。
+  too_long: 出力が長すぎて途中で切れました。入力を短く区切ってください。
+  too_long_source: 出力が長すぎて途中で切れました。原文を短く区切って解析してください。
+  too_long_quiz: テストの出力が長すぎて途中で切れました。もう一度作成してください。
+  timeout: AIの応答がタイムアウトしました（{s}秒）。原文を短く区切るか、「設定」のタイムアウトを延ばしてください。
+  connect: 接続できません（{url}）。
+  ollama_hint: Ollamaの場合は`ollama serve`が起動しているか確認してください。
+  auth: APIキーが無効です。「設定」のAPIキーを確認してください。
+  permission: このAPIキーでは、このモデルや機能を使えません。
+  model_not_found: モデル「{model}」が見つかりません。モデル名を確認してください。
+  rate_limit: 利用上限に達しました。しばらく待ってから再実行してください。
+  busy: AIのサーバーが混雑しています（{code}・{model}）。少し待ってから再実行するか、「設定」で別のモデルを選んでください。
+  api: "APIエラー（{code}）: {msg}"
+  unexpected: "予期しないエラー: {msg}"
+  no_model: モデルが指定されていません。
+  refusal: "AIが応答を拒否しました{msg}"
+  no_valid_output: AIから有効な出力を得られませんでした。
+  no_quiz_words: テストにする単語がありません。
+  db_open: "学習データのファイルを開けません（{path}）: {msg}"
+  quiz_exists: テスト{n}はすでにあります。
+  quiz_missing: テスト{n}が見つかりません。
+  no_title: 出典が空です。
+  save_failed: "保存に失敗しました（何も書き込んでいません）: {msg}"
+  vault_missing: "Vaultのフォルダーが見つかりません: {path}"

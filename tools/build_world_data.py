@@ -1,17 +1,20 @@
 """ホーム画面の世界地図のデータ（data/world/*.json）を作る。
 
-    python tools/build_world_data.py <作業フォルダー>
+    python tools/build_world_data.py <作業フォルダー>            # すべて作り直す
+    python tools/build_world_data.py <作業フォルダー> --names    # 表示言語の国名・言語名だけ
 
 作業フォルダーに元データが無ければダウンロードする。
     ne_50m_admin_0_countries.geojson  Natural Earth 1:50m Admin 0 – Countries（パブリックドメイン）
     ne_50m_admin_0_boundary_lines_land.geojson  Natural Earth 1:50m 陸上の国境線（パブリックドメイン）
     territoryInfo.json                Unicode CLDR: 国・地域ごとの人口と言語の使用率（Unicode License v3）
     ja_territories.json / ja_languages.json / en_languages.json  Unicode CLDR: 国名・言語名（日本語名が無い言語は英語名）
+    en_territories.json               Unicode CLDR: 英語の国名
 
 出力:
     data/world/dots.json         点描地図。Equal Earth 図法の六角格子に並べた陸地の点と、点ごとの国
     data/world/borders.json      国境線（点の格子と同じ座標。両側の国と、係争中などの破線の区別つき）
     data/world/territories.json  国ごとの日本語名・人口・言語の使用率（%）と、言語の日本語名
+    data/world/names.en.json     国名と言語名の英語（英語の画面用）
 """
 
 from __future__ import annotations
@@ -38,7 +41,11 @@ SOURCES = {
         "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/ja/languages.json",
     "en_languages.json":
         "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/en/languages.json",
+    "en_territories.json":
+        "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/en/territories.json",
 }
+# 日本語以外の表示言語の国名・言語名（data/world/names.{表示言語}.json）
+NAME_LOCALES = ("en",)
 
 COLS = 360            # 横の点の数（赤道上）
 LAT_TOP, LAT_BOTTOM = 84.0, -56.0   # 南極は描かない
@@ -341,17 +348,45 @@ def build_territories(ti: dict, ja_terr: dict, ja_lang: dict, en_lang: dict, cod
     }
 
 
+def build_names(terr: dict, loc_terr: dict, loc_lang: dict, locale: str) -> dict:
+    """territories.json の国と言語の、表示言語での名前。"""
+    tn = loc_terr["main"][locale]["localeDisplayNames"]["territories"]
+    ln = loc_lang["main"][locale]["localeDisplayNames"]["languages"]
+    return {
+        "source": f"Unicode CLDR ({locale} localeDisplayNames) — Unicode License v3",
+        # 正式な名前を使い、長すぎるもの（Congo - Kinshasa など）だけ短い別名にする
+        "territories": {c: (tn.get(f"{c}-alt-short") if len(tn.get(c, "")) > 22 else None) or tn.get(c) or c
+                        for c in terr["territories"]},
+        "languages": {lc: ln[lc] for lc in terr["languages"] if lc in ln},
+    }
+
+
+def write_names(work: Path, load) -> None:
+    terr = json.loads((OUT_DIR / "territories.json").read_text(encoding="utf-8"))
+    for loc in NAME_LOCALES:
+        names = build_names(terr, load(f"{loc}_territories.json"), load(f"{loc}_languages.json"), loc)
+        (OUT_DIR / f"names.{loc}.json").write_text(
+            json.dumps(names, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print(f"names.{loc}.json: {len(names['territories'])} countries · {len(names['languages'])} languages")
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
+    if len(argv) not in (2, 3):
         print(__doc__)
         return 2
     work = Path(argv[1])
     work.mkdir(parents=True, exist_ok=True)
+    names_only = argv[2:] == ["--names"]
     for name, url in SOURCES.items():
+        if names_only and not name.startswith(tuple(f"{loc}_" for loc in NAME_LOCALES)):
+            continue
         if not (work / name).exists():
             print(f"download {url}")
             urllib.request.urlretrieve(url, work / name)  # noqa: S310 — 固定の URL のみ
     load = lambda n: json.loads((work / n).read_text(encoding="utf-8"))  # noqa: E731
+    if names_only:
+        write_names(work, load)
+        return 0
     countries = load_countries(load("ne_50m_admin_0_countries.geojson"))
     dots = build_dots(countries)
     terr = build_territories(load("territoryInfo.json"), load("ja_territories.json"),
@@ -363,6 +398,7 @@ def main(argv: list[str]) -> int:
     (OUT_DIR / "territories.json").write_text(
         json.dumps(terr, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT_DIR / "borders.json").write_text(json.dumps(borders, separators=(",", ":")), encoding="utf-8")
+    write_names(work, load)
     print(f"{dots['dots']} dots · {len(dots['codes'])} countries · {len(terr['languages'])} languages"
           f" · {len(borders['borders'])} border lines")
     return 0

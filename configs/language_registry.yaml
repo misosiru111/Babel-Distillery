@@ -1,34 +1,50 @@
 # ===========================================================================
-#  言語の登録簿 — 副訳の候補と、言語どうしの近さ（類似度）の計算に使う
+#  言語の登録簿 — 母語・学ぶ言語・副訳の候補と、言語どうしの近さ（類似度）の計算に使う
+#
+#  name   : 日本語での名前（日本語の画面と、解析の指示文で使う）
+#  en     : 英語での名前（英語の画面と、解析の指示文の出力言語の指定で使う）
+#  native : その言語自身での名前（初期設定の選択肢に添える）
+#  code   : ISO 639 の言語コード（地図の国ごとの話者の割合と照合する）
+#  label  : 副訳の見出し（日本語の画面）
+#  lineage: 系統分類の上位から順に並べたもの（最後の要素は言語自身）
 #
 #  similarity(a, b) = max(語彙類似度, 系統の近さ)
 #    - 語彙類似度 (lexical_similarity): Ethnologue の語彙類似度係数。
 #      Wikipedia "Lexical similarity" の表（Ethnologue 収集）から、
 #      下の languages に含まれる言語の組だけを転記。表にない組は使わない。
 #      ※ ラテン語・日本語はこの表に含まれていない。
-#    - 系統の近さ: lineage（系統分類の上位から順に並べたもの）の共通部分の長さ
-#      ÷ 長い方の長さ。祖語と子孫語（ラテン語→フランス語など）も近くなる。
-#
-#  lineage の最後の要素は言語自身。label は副訳の見出し（Obsidian にも書かれる）。
+#    - 系統の近さ: lineage の共通部分の長さ ÷ 長い方の長さ。
+#      祖語と子孫語（ラテン語→フランス語など）も近くなる。
 # ===========================================================================
 
 languages:
-  japanese:      {name: 日本語,         code: ja,  label: 和訳, lineage: [Japonic, Japanese]}
-  english:       {name: 英語,           code: en,  label: 英訳, lineage: [Indo-European, Germanic, West Germanic, Anglo-Frisian, English]}
-  german:        {name: ドイツ語,       code: de,  label: 独訳, lineage: [Indo-European, Germanic, West Germanic, High German, German]}
-  dutch:         {name: オランダ語,     code: nl,  label: 蘭訳, lineage: [Indo-European, Germanic, West Germanic, Low Franconian, Dutch]}
-  latin:         {name: ラテン語,       code: la,  label: 羅訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin]}
-  french:        {name: フランス語,     code: fr,  label: 仏訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Western Romance, Gallo-Romance, French]}
-  italian:       {name: イタリア語,     code: it,  label: 伊訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Italo-Dalmatian, Italian]}
-  spanish:       {name: スペイン語,     code: es,  label: 西訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Western Romance, Ibero-Romance, Spanish]}
-  portuguese:    {name: ポルトガル語,   code: pt,  label: 葡訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Western Romance, Ibero-Romance, Portuguese]}
-  catalan:       {name: カタルーニャ語, code: ca,  label: カタルーニャ語訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Western Romance, Occitano-Romance, Catalan]}
-  romanian:      {name: ルーマニア語,   code: ro,  label: ルーマニア語訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Eastern Romance, Romanian]}
-  ancient_greek: {name: 古代ギリシア語, code: grc, label: 古典希訳, lineage: [Indo-European, Hellenic, Greek, Ancient Greek]}
-  greek:         {name: 現代ギリシア語, code: el,  label: 希訳, lineage: [Indo-European, Hellenic, Greek, Modern Greek]}
-  russian:       {name: ロシア語,       code: ru,  label: 露訳, lineage: [Indo-European, Balto-Slavic, Slavic, East Slavic, Russian]}
-  chinese:       {name: 中国語,         code: zh,  label: 中訳, lineage: [Sino-Tibetan, Sinitic, Mandarin]}
-  korean:        {name: 韓国語,         code: ko,  label: 韓訳, lineage: [Koreanic, Korean]}
+  japanese:      {name: 日本語,         en: Japanese,       native: 日本語,     code: ja,  label: 和訳, lineage: [Japonic, Japanese]}
+  english:       {name: 英語,           en: English,        native: English,    code: en,  label: 英訳, lineage: [Indo-European, Germanic, West Germanic, Anglo-Frisian, English]}
+  german:        {name: ドイツ語,       en: German,         native: Deutsch,    code: de,  label: 独訳, lineage: [Indo-European, Germanic, West Germanic, High German, German]}
+  dutch:         {name: オランダ語,     en: Dutch,          native: Nederlands, code: nl,  label: 蘭訳, lineage: [Indo-European, Germanic, West Germanic, Low Franconian, Dutch]}
+  swedish:       {name: スウェーデン語, en: Swedish,        native: Svenska,    code: sv,  label: スウェーデン語訳, lineage: [Indo-European, Germanic, North Germanic, East Scandinavian, Swedish]}
+  latin:         {name: ラテン語,       en: Latin,          native: Latina,     code: la,  label: 羅訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin]}
+  french:        {name: フランス語,     en: French,         native: Français,   code: fr,  label: 仏訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Western Romance, Gallo-Romance, French]}
+  italian:       {name: イタリア語,     en: Italian,        native: Italiano,   code: it,  label: 伊訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Italo-Dalmatian, Italian]}
+  spanish:       {name: スペイン語,     en: Spanish,        native: Español,    code: es,  label: 西訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Western Romance, Ibero-Romance, Spanish]}
+  portuguese:    {name: ポルトガル語,   en: Portuguese,     native: Português,  code: pt,  label: 葡訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Western Romance, Ibero-Romance, Portuguese]}
+  catalan:       {name: カタルーニャ語, en: Catalan,        native: Català,     code: ca,  label: カタルーニャ語訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Western Romance, Occitano-Romance, Catalan]}
+  romanian:      {name: ルーマニア語,   en: Romanian,       native: Română,     code: ro,  label: ルーマニア語訳, lineage: [Indo-European, Italic, Latino-Faliscan, Latin, Romance, Eastern Romance, Romanian]}
+  ancient_greek: {name: 古代ギリシア語, en: Ancient Greek,  native: Ἑλληνική,   code: grc, label: 古典希訳, lineage: [Indo-European, Hellenic, Greek, Ancient Greek]}
+  greek:         {name: 現代ギリシア語, en: Greek,          native: Ελληνικά,   code: el,  label: 希訳, lineage: [Indo-European, Hellenic, Greek, Modern Greek]}
+  russian:       {name: ロシア語,       en: Russian,        native: Русский,    code: ru,  label: 露訳, lineage: [Indo-European, Balto-Slavic, Slavic, East Slavic, Russian]}
+  ukrainian:     {name: ウクライナ語,   en: Ukrainian,      native: Українська, code: uk,  label: ウクライナ語訳, lineage: [Indo-European, Balto-Slavic, Slavic, East Slavic, Ukrainian]}
+  polish:        {name: ポーランド語,   en: Polish,         native: Polski,     code: pl,  label: ポーランド語訳, lineage: [Indo-European, Balto-Slavic, Slavic, West Slavic, Lechitic, Polish]}
+  hindi:         {name: ヒンディー語,   en: Hindi,          native: हिन्दी,       code: hi,  label: ヒンディー語訳, lineage: [Indo-European, Indo-Iranian, Indo-Aryan, Central Indo-Aryan, Hindi]}
+  sanskrit:      {name: サンスクリット, en: Sanskrit,       native: संस्कृतम्,    code: sa,  label: 梵訳, lineage: [Indo-European, Indo-Iranian, Indo-Aryan, Sanskrit]}
+  persian:       {name: ペルシア語,     en: Persian,        native: فارسی,      code: fa,  label: ペルシア語訳, lineage: [Indo-European, Indo-Iranian, Iranian, Western Iranian, Persian]}
+  arabic:        {name: アラビア語,     en: Arabic,         native: العربية,    code: ar,  label: アラビア語訳, lineage: [Afro-Asiatic, Semitic, Central Semitic, Arabic]}
+  hebrew:        {name: ヘブライ語,     en: Hebrew,         native: עברית,      code: he,  label: ヘブライ語訳, lineage: [Afro-Asiatic, Semitic, Central Semitic, Northwest Semitic, Hebrew]}
+  turkish:       {name: トルコ語,       en: Turkish,        native: Türkçe,     code: tr,  label: トルコ語訳, lineage: [Turkic, Oghuz, Turkish]}
+  chinese:       {name: 中国語,         en: Chinese,        native: 中文,       code: zh,  label: 中訳, lineage: [Sino-Tibetan, Sinitic, Mandarin]}
+  korean:        {name: 韓国語,         en: Korean,         native: 한국어,     code: ko,  label: 韓訳, lineage: [Koreanic, Korean]}
+  vietnamese:    {name: ベトナム語,     en: Vietnamese,     native: Tiếng Việt, code: vi,  label: ベトナム語訳, lineage: [Austroasiatic, Vietic, Vietnamese]}
+  indonesian:    {name: インドネシア語, en: Indonesian,     native: Bahasa Indonesia, code: id, label: インドネシア語訳, lineage: [Austronesian, Malayo-Polynesian, Malayic, Indonesian]}
 
 # Ethnologue 語彙類似度（出典: https://en.wikipedia.org/wiki/Lexical_similarity ）
 lexical_similarity:

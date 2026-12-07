@@ -1,6 +1,6 @@
-"""新出単語の判定と、単語ノート（40_Words/{言語}/{辞書形}.md）の索引。
+"""新出単語の判定と、保存する単語の決定（保存先は core/store.py）。
 
-- 単語ノートが無い語 = 新出単語。ただし学習者プロフィールでその言語にレベルが設定されていれば、
+- 単語の一覧にまだ無い語 = 新出単語。ただし学習者プロフィールでその言語にレベルが設定されていれば、
   LLM が「このレベルでは未知」と判定した語だけを新出とする（読める言語で基本語を拾わないため）。
 - 新出単語は status: learning、確認画面でチェックを外した語は status: known で登録する。
 - 確認テストに使われていない learning の語が一定数たまるとテストを作る（core/quiz.py）。
@@ -11,20 +11,10 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from pathlib import Path
 
-from core.config_loader import LanguageConfig, Settings
+from core.config_loader import LanguageConfig
 from core.interlinear import _locate
 from core.llm_analyzer import AnalysisResult
-from core.obsidian_writer import (
-    VaultError,
-    _read,
-    _section_text,
-    _split,
-    resolve_vault,
-    sanitize_filename,
-    words_subdir,
-)
 
 _HEAD_SPLIT = re.compile(r"[,，、;；/／（(]")
 
@@ -65,53 +55,19 @@ def token_lemma(cells: dict[str, str], lang: LanguageConfig) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 単語ノートの索引
+# 単語の索引（core.store.Store.load_words が作る）
 # ---------------------------------------------------------------------------
 @dataclass
 class WordInfo:
     key: str
     lemma: str
-    stem: str  # ファイル名（拡張子なし）
+    stem: str  # 以前の版の単語ノートのファイル名。いまは辞書形と同じ
     status: str  # learning | known
     no: int = 0
     meaning: str = ""
     pos: str = ""
     added: str = ""
-    occurrences: str = ""  # 「出現」セクションの本文（確認テストの文脈に使う）
-
-
-def scan_words(vault_root: str, settings: Settings, lang: LanguageConfig) -> dict[str, WordInfo]:
-    """その言語の単語ノートを読み、辞書形の正規化キー → WordInfo を返す。"""
-    try:
-        vault = resolve_vault(vault_root)
-    except VaultError:
-        return {}
-    d = vault / words_subdir(settings, lang.language_name)
-    if not d.is_dir():
-        return {}
-    out: dict[str, WordInfo] = {}
-    for p in sorted(d.glob("*.md")):
-        st = _read(p)
-        if st.error:
-            continue
-        doc = _split(st.text)
-        fm = doc.fm or {}
-        lemma = str(fm.get("lemma") or p.stem)
-        key = word_key(lemma, lang)
-        if not key:
-            continue
-        try:
-            no = int(fm.get("no") or 0)
-        except (TypeError, ValueError):
-            no = 0
-        out[key] = WordInfo(
-            key=key, lemma=lemma, stem=p.stem,
-            status="known" if str(fm.get("status") or "").strip() == "known" else "learning",
-            no=no, meaning=str(fm.get("meaning") or ""), pos=str(fm.get("pos") or ""),
-            added=str(fm.get("added") or ""),
-            occurrences=_section_text(doc.body, settings.headings.word_occurrences).strip(),
-        )
-    return out
+    occurrences: str = ""  # 出会った語形・文と訳（確認テストの文脈に使う）
 
 
 def next_no(index: dict[str, WordInfo]) -> int:
@@ -135,12 +91,12 @@ def initial_flags(result: AnalysisResult, lang: LanguageConfig, index: dict[str,
 
 @dataclass
 class WordEntry:
-    """今回の保存で単語ノートに反映する 1 語。"""
+    """今回の保存で単語の一覧に反映する 1 語。"""
 
     key: str
     lemma: str
     stem: str
-    action: str  # new（学習する語として登録）| known（既知として登録）| seen（既存ノートに出現を追記）| relearn（known → learning）
+    action: str  # new（学習する語として登録）| known（既知として登録）| seen（登録済みの語に出会いを追記）| relearn（known → learning）
     token_ids: list[int] = field(default_factory=list)
     surfaces: list[str] = field(default_factory=list)
     meaning: str = ""
@@ -181,7 +137,7 @@ def collect_entries(
     source_text: str = "",
     start_no: int = 1,
 ) -> list[WordEntry]:
-    """確認画面の内容から、単語ノートに反映する語を決める。
+    """確認画面の内容から、単語の一覧に反映する語を決める。
 
     flags    : 確認画面の「新出」チェック（edited.tokens と同じ長さ）
     defaults : 解析直後の新出フラグ。チェックを外された新出語は「既知」として登録する
@@ -207,7 +163,7 @@ def collect_entries(
         if e is None:
             e = entries[k] = WordEntry(
                 key=k, lemma=index[k].lemma if k in index else lemma,
-                stem=index[k].stem if k in index else sanitize_filename(lemma),
+                stem=index[k].stem if k in index else lemma,
                 action="",
                 meaning=t.cells.get(lang.meaning_column or "", "") if lang.meaning_column else "",
                 grammar=t.cells.get(lang.grammar_column or "", "") if lang.grammar_column else "",
@@ -232,17 +188,11 @@ def collect_entries(
         elif was_new:
             e.action = "known"
         else:
-            continue  # レベル上すでに知っている語（ノートは作らない）
+            continue  # レベル上すでに知っている語（登録しない）
         if e.action in ("new", "known"):
             e.no, no = no, no + 1
         out.append(e)
     return out
-
-
-def word_links(entries: list[WordEntry], settings: Settings, lang_key: str) -> dict[int, str]:
-    """語の通し番号 → 単語ノートのパス（拡張子なし）。テキストノートの辞書形をリンクにする。"""
-    sub = words_subdir(settings, lang_key)
-    return {i: f"{sub}/{e.stem}" for e in entries for i in e.token_ids}
 
 
 def untested(index: dict[str, WordInfo], tested_keys: set[str]) -> list[WordInfo]:
@@ -251,10 +201,3 @@ def untested(index: dict[str, WordInfo], tested_keys: set[str]) -> list[WordInfo
         (w for w in index.values() if w.status == "learning" and w.key not in tested_keys),
         key=lambda w: (w.no or 10**9, w.stem.lower()),
     )
-
-
-def words_dir_path(vault_root: str, settings: Settings, lang_key: str) -> Path | None:
-    try:
-        return resolve_vault(vault_root) / words_subdir(settings, lang_key)
-    except VaultError:
-        return None

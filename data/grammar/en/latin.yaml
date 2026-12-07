@@ -1,0 +1,303 @@
+# ===========================================================================
+#  Latin grammar book — English headings (overlay on data/grammar/latin.yaml)
+#
+#  Only display text lives here. Item ids, aliases and the inflection tables come from
+#  the base file, so analysis results and saved examples are shared across UI languages.
+#    chapters : base chapter title → English
+#    terms    : table label word → English (used for the row/column headers)
+#    items    : id → title / about / captions (one per table, in order)
+# ===========================================================================
+
+source: Arranged after common Latin grammars (model words such as rosa, dominus and amō)
+
+chapters:
+  名詞の変化: Noun declensions
+  形容詞: Adjectives
+  代名詞: Pronouns
+  動詞の活用: Verb conjugations
+  時制・法・態: Tense, mood and voice
+  格の用法: Uses of the cases
+  構文: Constructions
+  語順: Word order
+
+terms:
+  主格: nom.
+  属格: gen.
+  与格: dat.
+  対格: acc.
+  奪格: abl.
+  呼格: voc.
+  単数: sing.
+  複数: pl.
+  男性: masc.
+  女性: fem.
+  中性: neut.
+  1人称: 1st
+  2人称: 2nd
+  3人称: 3rd
+  再帰: reflexive
+  現在: present
+  未完了過去: imperfect
+  未来: future
+  完了: perfect
+  過去完了: pluperfect
+  未来完了: future perfect
+  直説法: indicative
+  接続法: subjunctive
+  命令法: imperative
+  不定詞: infinitive
+  能動態: active
+  受動態: passive
+  第1活用: 1st conj.
+  第2活用: 2nd conj.
+  第3活用: 3rd conj.
+  第4活用: 4th conj.
+
+items:
+  noun-1:
+    title: 1st declension (-a)
+    about: Genitive singular in -ae. Mostly feminine, with some masculines such as agricola "farmer" and poēta "poet".
+    captions: ["rosa, -ae (f.) rose"]
+  noun-2:
+    title: 2nd declension (-us, -um)
+    about: >-
+      Genitive singular in -ī. Nouns in -us and -er (puer, ager) are mostly masculine; nouns in -um are neuter.
+      Neuters have the same form in the nominative and accusative, with -a in the plural. Nouns in -ius have the vocative -ī (fīlius → fīlī).
+    captions: ["dominus, -ī (m.) master", "bellum, -ī (n.) war"]
+  noun-3:
+    title: 3rd declension (consonant and i-stems)
+    about: >-
+      Genitive singular in -is. The nominative varies, so take the stem from the genitive (rēx → rēg-is).
+      i-stems (cīvis, urbs …) have -ium in the genitive plural; neuter i-stems (mare …) have -ī in the ablative singular and -ia in the nominative/accusative plural.
+    captions: ["rēx, rēgis (m.) king", "corpus, corporis (n.) body"]
+  noun-4:
+    title: 4th declension (-us, -ū)
+    about: Genitive singular in -ūs. Mostly masculine (manus "hand" and domus "house" are feminine); a few neuters such as cornū "horn".
+    captions: ["manus, -ūs (f.) hand"]
+  noun-5:
+    title: 5th declension (-ēs)
+    about: Genitive singular in -eī (-ēī). Mostly feminine (diēs "day" is usually masculine). Plurals are rare except for rēs and diēs.
+    captions: ["rēs, reī (f.) thing, matter"]
+  adj-12:
+    title: 1st/2nd-declension adjectives (bonus)
+    about: >-
+      Masculine endings follow the 2nd declension (-us), feminine the 1st (-a), neuter the 2nd (-um). There are also -er types
+      (pulcher, pulchra, pulchrum / līber, lībera, līberum). An adjective agrees with its noun in gender, number and case —
+      though not always in the shape of the ending (agricola bonus). Perfect participles (amātus) decline the same way.
+    captions: ["bonus, -a, -um good"]
+  adj-3:
+    title: 3rd-declension adjectives (omnis)
+    about: >-
+      Genitive singular in -is. Types with three endings (ācer, ācris, ācre), two (omnis, omne) and one (fēlīx, fēlīcis).
+      Ablative singular -ī, genitive plural -ium, neuter plural -ia. Present participles (amāns, amantis) and comparatives (altior, altius) are also 3rd declension.
+    captions: ["omnis, -e all, every"]
+  adj-comp:
+    title: Comparative and superlative
+    about: >-
+      Comparative: stem + -ior (m./f.) / -ius (n.), declined as 3rd declension (altior, altius, gen. altiōris).
+      Superlative: stem + -issimus, -a, -um (altissimus); -er adjectives take -errimus (pulcherrimus), facilis and a few others -illimus.
+      Irregular: bonus → melior → optimus, malus → peior → pessimus, magnus → maior → maximus, parvus → minor → minimus, multus → plūs → plūrimus.
+  pron-personal:
+    title: Personal and reflexive pronouns
+    about: >-
+      There is no 3rd-person personal pronoun; is, ea, id and others stand in. sē is the reflexive pronoun referring back to the subject
+      (same form in singular and plural). Possessive adjectives: meus, tuus, suus, noster, vester (like bonus). cum is attached at the end: mēcum, tēcum, nōbīscum.
+    captions: ["ego I / tū you / nōs we / vōs you (pl.) / sē oneself"]
+  pron-is:
+    title: is, ea, id (that; he, she, it)
+    about: >-
+      "That", or "he, she, it". The genitives eius, eōrum, eārum mean "his, their" (for the subject's own, use the possessive suus).
+    captions: ["is, ea, id"]
+  pron-hic:
+    title: hic, haec, hoc (this)
+    about: Points to what is near the speaker. Paired with ille it can mean "the latter (hic) … the former (ille)".
+    captions: ["hic, haec, hoc"]
+  pron-ille:
+    title: ille, illa, illud (that) and the -īus group
+    about: >-
+      "That" for what is farther away, or "that famous …". iste (that of yours), ipse (-self, the very), alius, ūnus, sōlus, tōtus, nūllus and others
+      also have the genitive singular -īus and dative -ī.
+    captions: ["ille, illa, illud"]
+  pron-qui:
+    title: Relative quī, quae, quod; interrogative quis, quid
+    about: >-
+      A relative pronoun agrees with its antecedent in gender and number; its case comes from its role inside the relative clause.
+      The interrogative quis, quid (who, what) has nearly the same forms outside the nominative and accusative singular.
+    captions: ["quī, quae, quod"]
+  verb-sum:
+    title: sum, esse (to be)
+    about: Irregular. possum (can = pot- + sum), absum, adsum and others conjugate the same way. The perfect stem is fu-.
+    captions: ["sum, esse, fuī (indicative)"]
+  verb-1:
+    title: 1st conjugation (amō, amāre)
+    about: Infinitive in -āre. Perfect amāvī and perfect participle amātus are the regular forms (dō, stō and a few others are exceptions).
+    captions: ["amō, amāre, amāvī, amātum to love (indicative, active)"]
+  verb-2:
+    title: 2nd conjugation (moneō, monēre)
+    about: Infinitive in -ēre (long ē). The 1st person singular ends in -eō.
+    captions: ["moneō, monēre, monuī, monitum to warn (indicative, active)"]
+  verb-3:
+    title: 3rd conjugation (regō, regere)
+    about: >-
+      Infinitive in -ere (short e). The future is -am, -ēs, -et …, unlike the -bō future of the 1st and 2nd conjugations.
+      There is also an -iō type (capiō, capere: capiō, capis, capit, capimus, capitis, capiunt). Perfect stems are often irregular, so learn the four principal parts.
+    captions: ["regō, regere, rēxī, rēctum to rule (indicative, active)"]
+  verb-4:
+    title: 4th conjugation (audiō, audīre)
+    about: Infinitive in -īre. 3rd person plural -iunt; future -iam, -iēs ….
+    captions: ["audiō, audīre, audīvī, audītum to hear (indicative, active)"]
+  verb-irr:
+    title: Other irregular verbs
+    about: >-
+      possum (can), eō, īre (go), ferō, ferre (carry), volō, velle (want), nōlō (not want), mālō (prefer), fīō, fierī (become, be done) and others.
+      Their present forms are irregular, and all of them are common.
+  verb-perfect:
+    title: Perfect, pluperfect and future perfect
+    about: >-
+      Endings are added to the perfect stem (amāv-, monu-, rēx-, audīv-). The perfect means "did / has done"; the pluperfect, before a point in the past;
+      the future perfect, finished by a point in the future.
+    captions: ["Perfect system of amō (indicative, active). The endings are the same for every conjugation"]
+  verb-passive:
+    title: Passive voice
+    about: >-
+      Endings -r, -ris, -tur, -mur, -minī, -ntur: "is …-ed". The perfect system uses the perfect participle + sum (amātus est).
+      The agent (a person) is ā / ab + ablative; the means is the ablative without a preposition.
+    captions: ["Passive of amō (indicative)"]
+  verb-deponent:
+    title: Deponent verbs
+    about: >-
+      Passive in form but active in meaning (loquor speak, sequor follow, hortor encourage, patior endure, ūtor + abl. use).
+      They conjugate like the passive tables.
+  verb-subj:
+    title: Subjunctive
+    about: >-
+      Used for wishes, possibility and exhortation, and in clauses introduced by ut, cum, nē and others. The present is -em in the 1st conjugation (amem)
+      and -am elsewhere (moneam, regam, audiam). The imperfect is the present infinitive + endings (amārem); the pluperfect, the perfect infinitive + endings (amāvissem).
+    captions: ["Subjunctive of amō (active)"]
+  verb-imperative:
+    title: Imperative and prohibition
+    about: >-
+      2nd person singular: the infinitive minus -re; plural: -te. Prohibitions use nōlī / nōlīte + infinitive (nōlī timēre "don't be afraid").
+      dīc, dūc, fac, fer drop the ending in the singular.
+    captions: ["Imperative (present, active)"]
+  verb-inf:
+    title: Infinitives
+    about: >-
+      The present infinitive is simultaneous with the main verb, the perfect is earlier, the future is later. Very common in the accusative + infinitive construction.
+    captions: ["Infinitives of amō"]
+  verb-part:
+    title: Participles, gerund and gerundive
+    about: >-
+      Present participle amāns, amantis (-ing, 3rd decl.); perfect participle amātus, -a, -um (having been …-ed, passive);
+      future participle amātūrus, -a, -um (about to …). Gerund amandī, amandō … (…-ing as a noun, singular only); gerundive amandus, -a, -um (to be …-ed).
+  case-nom-voc:
+    title: Nominative and vocative
+    about: The nominative is the subject and the complement of sum and similar verbs. The vocative addresses someone (Ō Fortūna! "O Fortune!").
+  case-gen:
+    title: Uses of the genitive
+    about: >-
+      Possession (liber puerī "the boy's book"), the whole (pars mīlitum "part of the soldiers"), quality (vir magnae virtūtis),
+      objective genitive (amor patriae "love of country"), objects of verbs of remembering and forgetting, and more.
+  case-dat:
+    title: Uses of the dative
+    about: >-
+      Indirect object "to / for", advantage "for the sake of", possession (mihi est liber "I have a book"), purpose and double dative.
+      Also with certain verbs (crēdō, pāreō, noceō …) and adjectives (similis, cārus …).
+  case-acc:
+    title: Uses of the accusative
+    about: >-
+      Direct object, motion towards (Rōmam "to Rome"), extent of time and space (multōs annōs "for many years"), exclamation,
+      and the subject of an accusative + infinitive. With prepositions such as ad, per, post and in ("into").
+  case-abl:
+    title: Uses of the ablative
+    about: >-
+      Means and instrument (gladiō "with a sword"), manner (cum cūrā "carefully"), cause, time (eō diē "on that day"),
+      separation and origin (ā, ab, ē, ex, dē), comparison, degree of difference, place (in + abl.), quality, and the object of ūtor, fruor and others.
+  case-loc:
+    title: Locative (place)
+    about: >-
+      Names of cities and small islands, and domus, rūs and a few others, show place without a preposition. In the 1st and 2nd declension singular
+      it looks like the genitive (Rōmae "in Rome", Corinthī); elsewhere like the ablative (Carthāgine). domī "at home", rūrī "in the country", humī "on the ground".
+  prep:
+    title: Prepositions and case
+    about: >-
+      With the accusative: ad, ante, apud, circum, contrā, inter, ob, per, post, prope, propter, trāns and others.
+      With the ablative: ā / ab, cum, dē, ē / ex, prō, sine, prae. in and sub take both: accusative for motion (into), ablative for place (in).
+  con-acc-inf:
+    title: Accusative + infinitive (indirect statement)
+    about: >-
+      After dīcō, putō, sciō, videō and similar verbs, "that …": the subject goes into the accusative and the verb becomes an infinitive
+      (Dīcit puerum venīre "He says that the boy is coming"). The tense of the infinitive shows time relative to the main verb.
+  con-abl-abs:
+    title: Ablative absolute
+    about: >-
+      A noun or pronoun with a participle (or another noun or adjective), both in the ablative, as an adverbial phrase: "when / since / although …"
+      (urbe captā "when the city had been taken").
+  con-purpose:
+    title: Purpose ut / nē + subjunctive; indirect command
+    about: >-
+      "In order to …", "so as not to …". The subjunctive is present or imperfect to match the main verb (sequence of tenses).
+      Noun clauses after verbs of ordering or asking (moneō, rogō, imperō) take the same form.
+  con-result:
+    title: Result ut + subjunctive
+    about: 'After tam, ita, sīc, tantus, tot and similar words — "so … that …". The negative is ut nōn.'
+  con-cum:
+    title: cum clauses
+    about: >-
+      With the subjunctive: "when" (historical cum), "since", "although". With the indicative it can simply mean "when".
+      Not to be confused with the preposition cum (+ abl. "with").
+  con-relative:
+    title: Relative clauses
+    about: >-
+      Introduced by quī, quae, quod, they describe the antecedent. Relative clauses in the subjunctive express purpose, result or characteristic
+      (sunt quī dīcant "there are people who say"). A relative at the start of a sentence can link back to the previous one ("and this …").
+  con-cond:
+    title: Conditionals (sī / nisi)
+    about: >-
+      The indicative states real conditions. The present subjunctive is "if … should" (possible), the imperfect subjunctive is contrary to fact in the present,
+      the pluperfect subjunctive contrary to fact in the past.
+  con-indirect-q:
+    title: Indirect questions
+    about: Introduced by a question word (quis, cūr, ubi, num …), with the verb in the subjunctive (Sciō quid faciās "I know what you are doing").
+  con-periphrastic:
+    title: Passive periphrastic (gerundive + sum)
+    about: >-
+      "Must be …-ed, has to be …". The agent is in the dative (Carthāgō dēlenda est "Carthage must be destroyed").
+      The active periphrastic, future participle + sum, means "is about to …".
+  con-gerund:
+    title: Uses of the gerund and gerundive
+    about: Purpose with ad + accusative (ad pācem petendam "to seek peace"), with causā / grātiā + genitive, and more.
+  con-participle:
+    title: Uses of participles
+    about: 'Participles modify nouns like adjectives and can replace a clause — "who is …-ing", "which was …-ed".'
+  con-compare:
+    title: Comparisons
+    about: >-
+      The thing compared is shown with quam ("than") or the ablative of comparison. The superlative means "most" or "very".
+      Degree of difference is in the ablative (multō maior "much bigger").
+  con-impersonal:
+    title: Impersonal verbs and constructions
+    about: licet, oportet, placet, pudet, decet and others. Intransitive verbs can also be used impersonally in the passive (pugnātum est "there was fighting").
+  con-question:
+    title: Questions and exclamations
+    about: >-
+      -ne (yes/no question), nōnne ("isn't it …?", expecting yes), num ("surely not …?", expecting no),
+      and question words such as quis, cūr, ubi, quandō.
+  order-basic:
+    title: Basic word order
+    about: Case endings show each word's role, so word order is fairly free. Prose often runs subject–object–verb, with the verb near the end.
+  order-modifier:
+    title: Position of modifiers
+    about: >-
+      Adjectives and genitives often follow their noun, but come first for emphasis or when they express size or quantity.
+      Prepositions come before their noun (cum is attached at the end in mēcum).
+  order-emphasis:
+    title: Emphasis, inversion and separated words
+    about: >-
+      The start and the end of a sentence are emphatic. Adjective and noun can be split apart (hyperbaton) or arranged crosswise (chiasmus).
+      In poetry the meter changes word order a great deal.
+  order-conj:
+    title: Conjunctions and enclitics (-que, -ne, -ve)
+    about: >-
+      -que (and) and -ve (or) attach to the end of the word they join (senātus populusque "the senate and the people"). et … et (both … and),
+      neque … neque (neither … nor), aut … aut (either … or). enim, autem, vērō come second in their sentence.

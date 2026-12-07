@@ -1,0 +1,370 @@
+# UI text (English). Same keys as ja.yaml. {n} etc. are placeholders.
+app:
+  tagline: Distill what you read into your own dictionary and grammar book.
+  language: Language
+  wide: Wide
+  wide_help: Stretch the page and tables to the full window width. Turn off for a narrower, easier-to-read column
+  no_language: You haven't picked a language to learn yet. Choose one in Settings.
+
+nav:
+  setup: Welcome
+  home: Home
+  home_help: A world map of how many people you can talk with, and how far you've come in each language.
+  read: Read
+  read_help: Paste a text to get a translation, word-by-word breakdown, roots and grammar, then save it to your books.
+  words: Words
+  words_help: Look up every word you've met, like a dictionary — forms, examples, roots and quiz results.
+  grammar: Grammar
+  grammar_help: Your own grammar book with a fixed table of contents for inflection, word order and syntax.
+  quiz: Quiz
+  quiz_help: Written quizzes made from your new words, plus a collection of your mistakes.
+  settings: Settings
+  settings_help: Languages, the AI used for analysis, and your learning data.
+
+common:
+  save: Save
+
+stage:
+  native: Native
+  n: Stage {n}
+  declared: " (self-rated)"
+  bridge: "+{n} from {src}"
+  none: Unexplored
+
+home:
+  languages: Languages
+  next: "{n} words to the next stage"
+  howto_title: How to read the map
+  howto: |
+    - **Brightness of a country**: the share of people there you can talk with, computed from each language's share of speakers and your level (1 − Π(1 − share × level)).
+    - **Level**: from each language's core vocabulary (basic words by frequency), the words you answered correctly in both quiz directions plus the ones marked "known". 1/16, 1/8, 1/4, 1/2 and all of the list give stages 1–5.
+    - **Bridge**: languages close to one you know (Latin and Italian, say) get a small boost, up to one stage.
+    - **Self-rated stage**: for languages you already read, the stage you set in Settings is the minimum.
+    - **WORLD REACH**: the share of the world's population you can talk with.
+
+    Data: map by Natural Earth (public domain), language shares by Unicode CLDR, core vocabulary from the DCC Latin Core Vocabulary (CC BY-SA) and the New General Service List 1.2 (CC BY-SA 4.0).
+
+map:
+  zoom_in: Zoom in
+  zoom_out: Zoom out
+  fit: World
+  fit_title: Show the whole world
+  hint: Scroll to zoom · drag to move
+  none: Unexplored
+  full: Mastered
+  more: "+{n} more languages"
+  foot: Population {pop} · reachable {reach}
+  hud: "{reached} of the world's {total} people"
+  fs: Full screen
+  fs_exit: Back
+  fs_title: Show the map full screen
+  fs_exit_title: Exit full screen (Esc)
+  under_01: <0.1%
+
+read:
+  alt_words: Word-by-word breakdown ({n} words). Cells can be edited
+  alt_roots: Roots ({n})
+  alt_grammar: Grammar examples ({n})
+  source: Source text
+  placeholder: Paste a text you want to read
+  title: Source
+  title_ph: Source (work title)
+  title_help: Groups what you save. Shown with your words and grammar examples as where you met them
+  options: Analysis options
+  subs: Extra translations
+  subs_none: None
+  subs_help: Translations into languages you can read, shown next to your native-language one. Closest languages first (number = similarity)
+  allow_dup: Save even if the same text exists
+  allow_dup_help: Add the text again even if this source already has it
+  saved_texts: Saved texts ({n})
+  open: Open
+  paste: Paste
+  paste_failed: Couldn't read the clipboard. Paste with Ctrl+V.
+  paste_empty: The clipboard is empty.
+  clear: Clear
+  sample: Try a sample
+  run: Analyze
+  running: Analyzing with {model}…
+  too_long: "The text is too long ({n} characters). Split it into parts of up to {max}."
+  no_key: No API key is set for the AI. Add one in Settings.
+  no_result: This text has no saved analysis.
+  other_language: This analysis was made with the {name} settings.
+  layers: Show
+  tab_words: Words
+  tab_roots: Roots
+  tab_grammar: Grammar
+  tab_translation: Translation
+  col_new: New
+  col_new_help: Not in your word list yet. Saving adds it as a new word and puts it in a quiz. Uncheck words you already know to save them as "known"
+  col_roots: Roots
+  col_roots_help: Comma-separated. Use the same names as in the Roots tab
+  root: Root
+  root_meaning: Meaning
+  cognates: Related words
+  cognates_help: Separate with " / "
+  origin: Origin
+  derived: Derived words
+  topic: Pattern
+  item: Grammar heading
+  item_help: Which heading of the Grammar page this example goes under. Unsorted ones can be filed later
+  explanation: Explanation
+  example: Example
+  b_new: "{n} new"
+  b_new_help: Words that saving adds to your word list (● in the reading view)
+  b_known: "{n} known"
+  b_grammar: "{n} grammar"
+  b_roots: "{n} roots"
+  b_quiz: Makes {n} quiz(zes)
+  b_to_quiz: "{n} words to a quiz"
+  b_untested: "{n} untested"
+  saved_badge: Saved
+  save: Save
+  need_title: Enter a source first
+  saved_toast: Saved to "{title}"
+  making_quiz: Making a quiz…
+  quiz_failed: "Saved. The quiz couldn't be made ({msg})."
+  chars: "{n} characters"
+
+layer:
+  color: Colors
+  morph: Stem · ending
+  group: Phrases
+  subs: Extra translations
+  new: New words
+  gloss: Gloss
+  order: Order
+
+il:
+  new: New
+  new_title: Not in your word list yet (saving adds it as a new word)
+  new_word: New word
+  hint: Hover a word, a translation or a bracket to see what goes with what
+  roots: Roots
+  grammar: Grammar
+
+col:
+  surface: Form
+  reading: Reading
+  lemma: Lemma
+  grammar: Grammar
+  meaning: Meaning
+  english: English relatives
+
+role:
+  subject: Subject
+  verb: Verb
+  object: Object
+  complement: Complement
+  modifier: Modifier
+  adverbial: Adverbial
+  connector: Connector
+  other: Other
+
+words:
+  empty: No words yet. Save a text you analyzed in Read and its words will show up here.
+  no_match: No matching words.
+  search: Search
+  search_ph: Word, meaning, form or root
+  status: Status
+  learning: Learning
+  known: Known
+  pos: Part of speech
+  pos_ph: Part of speech
+  sort: Sort
+  sort_no: Added
+  sort_abc: A–Z
+  sort_core: Core rank
+  sort_miss: Most missed
+  sort_seen: Most seen
+  table_alt: Word list ({n} words). Select a row for details
+  c_lemma: Word
+  c_pos: POS
+  c_meaning: Meaning
+  c_status: Status
+  c_seen: Seen
+  c_seen_help: How many times you met this word in saved texts
+  c_test: Quiz
+  c_test_help: Directions answered correctly in word questions ({a} / {b})
+  c_miss: Missed
+  c_miss_help: Times this word was answered wrong in quizzes
+  c_core: Core
+  c_core_help: Rank in the core vocabulary (basic words by frequency). Blank if not in the list
+  c_roots: Roots
+  forms: Forms met
+  examples: Examples ({n})
+  tests: Quizzes
+  roots: Roots
+  family: "Same root:"
+  memo: Notes
+  memo_ph: Mnemonics, things you noticed…
+
+grammar:
+  alt_reassign: Examples and their headings ({n}). Change the heading column to move them
+  empty: No examples yet. Save texts you analyzed in Read and they'll collect here by pattern.
+  no_catalog: This language has no grammar table of contents yet, so examples are grouped by the pattern names from analysis
+  search: Search
+  search_ph: Heading, description or example
+  n_ex: ex.
+  n_forms: forms
+  unsorted: Unsorted
+  unsorted_items: Examples without a heading
+  unsorted_help: Examples that didn't fit any heading when analyzed. Pick a heading in the "Grammar heading" column and save to move them
+  reassign: Move examples to another heading
+  reassign_save: Save changes ({n})
+  old_memos: Notes from old notes
+  words_of_type: Words of this type ({n})
+  memo_ph: Mnemonics, exceptions, things you noticed…
+
+quiz:
+  name: Quiz {n}
+  view: View
+  take: Quiz
+  mistakes: Mistakes ({n})
+  next: Next quiz {n} / {size}
+  next_help: A quiz is made when this many new words have collected
+  make: Make a quiz ({n} words)
+  making: Making a quiz…
+  made: Made {n} quiz(zes)
+  remake: Remake
+  remake_help: Remake this quiz with the same words. This calls the AI once and deletes this quiz's answer history.
+  remaking: Remaking the quiz…
+  remade: Remade quiz {n}
+  nothing: No quiz to make.
+  empty: "{n} more new words and your first quiz is ready."
+  untaken: Not taken
+  pick: Quiz
+  hint: Hints
+  hint_help: Show the translation frame, grammar hints and meanings of words you may not know
+  answer: Answer
+  sentences: Sentences — translate the underlined parts
+  grade: Check answers
+  by_self: Correct (self)
+  by_ai: Correct (AI)
+  near: Close
+  self_ok: Count as correct
+  self_ok_help: When your answer is also right, e.g. a spelling variant or a paraphrase
+  breakdown: Words {w}/{wt} · sentences {s}/{st}
+  ai_judge: Ask AI to recheck ({n})
+  ai_judge_help: Let the AI decide whether unmatched answers are acceptable paraphrases or spelling variants
+  judging: Checking…
+  retry: Try again
+  record: Record result
+  recorded: Recorded
+  record_help: Save this attempt. Wrong answers go to Mistakes
+  recorded_toast: Recorded ({got}/{total})
+  no_mistakes: No mistakes yet.
+  all_solved: You've fixed every mistake.
+  mistake_stats: "{n} mistakes · {w} words · {s} fixed"
+  hide_solved: Hide fixed words
+  hide_solved_help: Hide words you later answered correctly in the same direction
+  k_question: Question
+  k_answer: Your answer
+  k_correct: Correct
+  drill: Practice your mistakes ({n}, not recorded)
+  check: Check
+
+set:
+  alt_known: Languages you read, with level and stage
+  tab_lang: Languages
+  tab_ai: AI
+  tab_data: Data
+  ui: Display language
+  native: Native language
+  native_help: Translations, meanings and explanations are written in this language
+  learning: Languages to learn
+  learning_help: The first one is the default. Analysis, word lists and quizzes work for any language
+  learning_ph: Choose languages
+  star: ★ comes with a grammar table of contents and a core vocabulary list
+  known: Languages you read
+  level: Level
+  level_help: How hard the extra translation can be (e.g. "CEFR B2")
+  stage: Stage
+  stage_help: Your own estimate (0–5). Used on the map until quiz results build up
+  max_subs: Max extra translations
+  max_subs_help: How many translations into languages you read to show when analyzing
+  saved: Saved
+  provider: AI provider
+  api_key: API key
+  api_key_help: Stored on this computer in .env as {env} (not tracked by git)
+  key_saved: Saved (type only to change it)
+  key_optional: Not needed
+  model: Model
+  model_help: You can type a model name that isn't listed
+  advanced: Advanced
+  base_url_help: For an OpenAI-compatible endpoint or any other non-default server
+  effort_help: How hard the model thinks. Higher is more precise but slower and costlier
+  timeout: Timeout (seconds)
+  test: Test connection
+  testing: Connecting…
+  testing_model: "Asking {model}…"
+  test_ok: Connected ({n} models)
+  test_busy: Connected, but {model} is too busy to respond right now. Try again later or pick another model.
+  key_note: Each analysis uses your AI provider's paid API.
+  counts_alt: Words and texts per language
+  c_lang: Language
+  c_words: Words
+  c_texts: Texts
+  import: Import an Obsidian vault
+  import_help: Imports words, quizzes, texts, grammar and roots from a vault written by an earlier version. Safe to run again; your vault files are not changed.
+  vault_path: Vault folder
+  import_run: Import
+  importing: Importing…
+  imported: "Imported: {got}"
+  import_none: nothing new
+  skipped: "{n} files couldn't be read"
+  redo_setup: Run setup again
+
+import:
+  words: words
+  words_existing: existing words
+  occurrences: occurrences
+  quizzes: quizzes
+  attempts: attempts
+  texts: texts
+  forms: forms
+  grammar: grammar examples
+  grammar_unsorted: unsorted
+  memos: notes
+  roots: roots
+
+setup:
+  welcome: The AI turns texts you want to read into translations and word-by-word breakdowns. Every word and pattern you meet builds your own dictionary and grammar book.
+  start: Get started
+  next: Next
+  back: Back
+  skip: Skip
+  finish: Start
+  q_native: What's your native language?
+  q_native_sub: Translations, meanings and explanations will be written in it.
+  q_learn: What do you want to learn?
+  q_known: Any other languages you can read?
+  q_known_sub: Translations into them appear next to yours as extra clues. You can change this later.
+  q_ai: The AI for analysis
+  q_ai_sub: Your API key stays on this computer. You can change it later in Settings.
+  get_key: Get an API key
+
+err:
+  empty_source: The text is empty.
+  too_long: The output was too long and got cut off. Try a shorter input.
+  too_long_source: The output was too long and got cut off. Split the text into shorter parts.
+  too_long_quiz: The quiz output was too long and got cut off. Please try again.
+  timeout: "The AI timed out ({s} s). Split the text or raise the timeout in Settings."
+  connect: "Can't connect ({url})."
+  ollama_hint: For Ollama, check that `ollama serve` is running.
+  auth: The API key is invalid. Check it in Settings.
+  permission: This API key can't use this model or feature.
+  model_not_found: Model "{model}" not found. Check the model name.
+  rate_limit: Rate or usage limit reached. Please wait and try again.
+  busy: The AI server is busy ({code}, {model}). Wait a moment and try again, or pick another model in Settings.
+  api: "API error ({code}): {msg}"
+  unexpected: "Unexpected error: {msg}"
+  no_model: No model selected.
+  refusal: "The AI declined to answer {msg}"
+  no_valid_output: Couldn't get a valid response from the AI.
+  no_quiz_words: There are no words for a quiz.
+  db_open: "Can't open the learning data file ({path}): {msg}"
+  quiz_exists: Quiz {n} already exists.
+  quiz_missing: Quiz {n} not found.
+  no_title: The source is empty.
+  save_failed: "Saving failed (nothing was written): {msg}"
+  vault_missing: "Vault folder not found: {path}"

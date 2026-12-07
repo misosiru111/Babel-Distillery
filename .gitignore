@@ -8,7 +8,8 @@ __pycache__/
 .streamlit/secrets.toml
 configs/profile.yaml
 
-# 個人の Obsidian Vault（アプリの書き込み先。リポジトリには含めない）
+# 個人の学習データ（SQLite）と、以前の版の Obsidian Vault（リポジトリには含めない）
+library/
 vault/
 
 # OS / ログ

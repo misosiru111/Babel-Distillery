@@ -1,0 +1,102 @@
+# ===========================================================================
+#  英語の文法の目次（アプリの「文法」画面の見出し）
+#  書式は latin.yaml の冒頭を参照。英語は語形変化が少ないので変化表は置かない。
+# ===========================================================================
+
+language: english
+source: 一般的な英文法書の配列にならって作成
+
+chapters:
+  - title: 文型と語順
+    items:
+      - id: en-pattern
+        title: 基本の文型（SV・SVO・SVC・SVOO・SVOC）
+        aliases: [文型, 5文型, 第1文型, 第2文型, 第3文型, 第4文型, 第5文型]
+        about: 動詞がとる要素（目的語・補語）の組み合わせで文の骨組みが決まる。語順で役割が決まるので、語順は固定的。
+      - id: en-inversion
+        title: 倒置・強調構文
+        aliases: [倒置, 強調構文, It is that, 分裂文]
+        about: 否定語や場所の句を文頭に出すと主語と動詞が入れ替わる（Never have I seen…）。It is … that ～ で特定の語句を強調する。
+      - id: en-there
+        title: there 構文・形式主語 it
+        aliases: [there is, 形式主語, 仮主語, 形式目的語]
+        about: There is / are ～ で存在を表す。長い主語や目的語を後ろに回し、it を仮に置く（It is easy to …）。
+
+  - title: 時制と相
+    items:
+      - id: en-tense
+        title: 現在・過去・未来
+        aliases: [時制, 現在形, 過去形, 未来, will, be going to]
+        about: 現在形は習慣・一般的な事実、過去形は過去の出来事。未来は will・be going to・現在進行形などで表す。
+      - id: en-perfect
+        title: 完了形
+        aliases: [現在完了, 過去完了, 未来完了, 完了進行形]
+        about: have＋過去分詞。ある時点までの完了・経験・継続を表し、その時点とのつながりを示す。
+      - id: en-progressive
+        title: 進行形
+        aliases: [現在進行形, 過去進行形]
+        about: be＋-ing。その時点で進行中のこと、一時的な状態、近い未来の予定を表す。
+
+  - title: 態と法
+    items:
+      - id: en-passive
+        title: 受動態
+        aliases: [受動, 受け身]
+        about: be＋過去分詞で「〜される」。行為者は by ～ で示す（省略することが多い）。
+      - id: en-modal
+        title: 助動詞
+        aliases: [法助動詞, can, may, must, should, would]
+        about: can, may, must, should, will, would などが、可能・許可・義務・推量・意志を表す。
+      - id: en-subjunctive
+        title: 仮定法
+        aliases: [仮定法過去, 仮定法過去完了, 条件文, If]
+        about: 事実に反する仮定は時制を1つ過去にずらす（If I were…, If I had known…）。wish・as if・I'd rather などでも使う。
+
+  - title: 準動詞
+    items:
+      - id: en-infinitive
+        title: 不定詞
+        aliases: [to不定詞, 原形不定詞]
+        about: to＋原形。名詞（〜すること）・形容詞（〜するための）・副詞（〜するために）として働く。
+      - id: en-gerund
+        title: 動名詞
+        aliases: [-ing形の名詞, 動名詞と不定詞]
+        about: -ing 形で「〜すること」。前置詞の目的語になれる。動詞によって不定詞をとるか動名詞をとるかが決まる。
+      - id: en-participle
+        title: 分詞・分詞構文
+        aliases: [現在分詞, 過去分詞, 分詞構文]
+        about: 現在分詞（〜している）・過去分詞（〜された）が名詞を修飾する。分詞で始まる句が、時・理由・付帯状況を表す（分詞構文）。
+
+  - title: 節
+    items:
+      - id: en-relative
+        title: 関係詞
+        aliases: [関係代名詞, 関係副詞, 関係詞節, 非制限用法]
+        about: who, which, that, whose, where, when などで始まる節が名詞を説明する。コンマで区切ると補足説明（非制限用法）。
+      - id: en-noun-clause
+        title: 名詞節（that 節・間接疑問）
+        aliases: [that節, 間接疑問, whether, 名詞節]
+        about: that ～・whether ～・疑問詞で始まる節が、主語・目的語・補語になる。間接疑問は平叙文の語順になる。
+      - id: en-adverb-clause
+        title: 副詞節（時・理由・条件・譲歩）
+        aliases: [副詞節, 接続詞, although, because, when]
+        about: when, because, if, although などで始まる節が、主節の時・理由・条件・譲歩を表す。
+
+  - title: その他
+    items:
+      - id: en-compare
+        title: 比較
+        aliases: [比較級, 最上級, 原級比較]
+        about: as … as（同じくらい）、-er / more … than（より）、the -est / most（最も）。the＋比較級, the＋比較級 なども。
+      - id: en-phrasal
+        title: 句動詞・イディオム
+        aliases: [句動詞, 熟語, イディオム, phrasal verb]
+        about: 動詞＋副詞・前置詞（give up, look after など）で、元の動詞から推測しにくい意味になる。
+      - id: en-article
+        title: 冠詞・限定詞
+        aliases: [冠詞, 定冠詞, 不定冠詞, 限定詞]
+        about: a / an は特定しないもの、the は話し手と聞き手がどれか分かるもの。数えられるかどうかでも使い分ける。
+      - id: en-prep
+        title: 前置詞
+        aliases: [前置詞, 前置詞句]
+        about: in, on, at, for, by などが、名詞と結びついて場所・時・手段・関係を表す。

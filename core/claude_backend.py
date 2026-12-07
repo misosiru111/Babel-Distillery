@@ -13,6 +13,7 @@ from typing import Any
 import anthropic
 from pydantic import BaseModel, ValidationError
 
+from core.i18n import t as _t
 from core.llm_analyzer import LLMError, LLMSettings, _short
 
 MAX_TOKENS = 64000
@@ -34,27 +35,22 @@ def _client(s: LLMSettings) -> anthropic.Anthropic:
 
 def _friendly(e: Exception, s: LLMSettings) -> LLMError:
     if isinstance(e, anthropic.APITimeoutError):
-        return LLMError(
-            f"Claude の応答がタイムアウトしました（{s.timeout:.0f} 秒）。"
-            "原文を短く区切るか、詳細設定の Timeout を延ばしてください。"
-        )
+        return LLMError(_t("err.timeout", s=f"{s.timeout:.0f}"))
     if isinstance(e, anthropic.AuthenticationError):
-        return LLMError("Anthropic API キーが無効です。サイドバーの API Key または .env の ANTHROPIC_API_KEY を確認してください。")
+        return LLMError(_t("err.auth"))
     if isinstance(e, anthropic.PermissionDeniedError):
-        return LLMError("この API キーではモデル / 機能へのアクセス権がありません。")
+        return LLMError(_t("err.permission"))
     if isinstance(e, anthropic.NotFoundError):
-        return LLMError(f"モデル '{s.model}' が見つかりません。モデル名を確認してください。")
+        return LLMError(_t("err.model_not_found", model=s.model))
     if isinstance(e, anthropic.RateLimitError):
-        return LLMError("Anthropic API のレート制限に達しました。しばらく待ってから再実行してください。")
-    if isinstance(e, anthropic.BadRequestError):
-        return LLMError(f"リクエストが拒否されました (400): {_short(str(e))}")
+        return LLMError(_t("err.rate_limit"))
     if isinstance(e, anthropic.APIStatusError):
-        return LLMError(f"Anthropic API エラー ({e.status_code}): {_short(str(e))}")
+        return LLMError(_t("err.api", code=e.status_code, msg=_short(str(e))))
     if isinstance(e, anthropic.APIConnectionError):
-        return LLMError("Anthropic API に接続できません。ネットワークまたは Base URL を確認してください。")
+        return LLMError(_t("err.connect", url=s.base_url or "https://api.anthropic.com"))
     if isinstance(e, anthropic.AnthropicError):
-        return LLMError(f"Claude 呼び出しの設定エラー: {_short(str(e))}")
-    return LLMError(f"予期しないエラー: {type(e).__name__}: {_short(str(e))}")
+        return LLMError(_t("err.unexpected", msg=_short(str(e))))
+    return LLMError(_t("err.unexpected", msg=f"{type(e).__name__}: {_short(str(e))}"))
 
 
 def list_models(s: LLMSettings) -> list[str]:
@@ -72,7 +68,7 @@ def call_structured(
     s: LLMSettings,
     *,
     effort: str | None = None,
-    too_long: str = "出力が長すぎて途中で切れました。",
+    too_long: str = "",
 ) -> tuple[BaseModel, str]:
     effort = effort or s.effort
     effort = effort if effort in EFFORT_LEVELS else "high"
@@ -103,15 +99,15 @@ def call_structured(
     if msg.stop_reason == "refusal":
         detail = getattr(msg, "stop_details", None)
         reason = f"（{detail.category}）" if detail and getattr(detail, "category", None) else ""
-        raise LLMError(f"Claude がこのリクエストへの応答を拒否しました{reason}。")
+        raise LLMError(_t("err.refusal", msg=reason))
     if msg.stop_reason == "max_tokens":
-        raise LLMError(too_long)
+        raise LLMError(too_long or _t("err.too_long"))
 
     text = "".join(b.text for b in msg.content if b.type == "text")
     try:
         raw = Model.model_validate_json(text)
     except (ValueError, ValidationError) as e:
-        raise LLMError(f"Claude の応答を検証できませんでした: {_short(str(e), 200)}") from e
+        raise LLMError(_t("err.no_valid_output") + f" {_short(str(e), 200)}") from e
 
     mode = f"claude · json_schema · effort {effort}"
     if msg.model and msg.model != s.model:

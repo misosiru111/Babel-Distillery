@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Sequence
 
@@ -19,6 +20,8 @@ from openai import OpenAI
 from pydantic import BaseModel, Field, ValidationError, create_model
 
 from core.config_loader import LanguageConfig
+from core.grammar_book import load_catalog
+from core.i18n import t as _t
 
 if TYPE_CHECKING:
     from core.learner import SubLang
@@ -36,9 +39,13 @@ class TokenRow(BaseModel):
     ending: str = ""
     ending_note: str = ""
     # 新出単語: unfamiliar = LLM が「学習者のレベルでは未知」と判定（レベル指定時のみ）
-    #           new        = UI で確定した新出フラグ（Vault に未登録で、学習対象とする語）
+    #           new        = UI で確定した新出フラグ（単語の一覧に未登録で、学習対象とする語）
     unfamiliar: bool = False
     new: bool = False
+    # 文法の目次がある言語: この語の語形変化の型（目次の見出し id。変化しない語は空）と、
+    # 変化表の照合に使う文法特徴（目次の語。母語によらず同じ語で書かれる）
+    paradigm: str = ""
+    features: list[str] = Field(default_factory=list)
 
 
 class Segment(BaseModel):
@@ -90,10 +97,14 @@ class RootEntry(BaseModel):
     cognates: list[str] = Field(default_factory=list, description="この語根に由来する他言語の関連語（「単語（意味）」形式）")
 
 
-class GrammarPoint(BaseModel):
-    topic: str = Field(description="文法・構文パターン名。ノート名になるので汎用的な名前にする")
+class GrammarPointBase(BaseModel):
+    topic: str = Field(description="文法・構文パターン名（汎用的で短い名前。本文固有の語は含めない）")
     explanation: str = Field(default="", description="この文での使われ方の解説（日本語、1〜3文）")
     example: str = Field(default="", description="本文から該当箇所をそのまま抜き出した用例")
+
+
+class GrammarPoint(GrammarPointBase):
+    item: str = ""  # 文法の目次の見出し id（目次がない言語・どれにも当てはまらないときは空）
 
 
 class AnalysisResult(BaseModel):
@@ -109,17 +120,32 @@ class AnalysisResult(BaseModel):
         return next((t.text for t in self.sub_translations if t.language == language), "")
 
 
+@dataclass(frozen=True)
+class Native:
+    """学習者の母語（訳・意味・解説を書く言語）。ja は指示文に、en は出力言語の指定に使う。"""
+
+    ja: str = "日本語"
+    en: str = "Japanese"
+
+    def fill(self, text: str) -> str:
+        return (text or "").replace("{native}", self.ja)
+
+
+JAPANESE = Native()
+
+
 # ---------------------------------------------------------------------------
 # 動的スキーマ（LLM に渡す形）
 # ---------------------------------------------------------------------------
-def build_llm_schema(lang: LanguageConfig, subs: Sequence[SubLang] = (), learner_level: str = "") -> type[BaseModel]:
+def build_llm_schema(lang: LanguageConfig, subs: Sequence[SubLang] = (), learner_level: str = "",
+                     native: Native = JAPANESE) -> type[BaseModel]:
     """言語設定の table_columns から LLM 出力用の Pydantic モデルを組み立てる。
 
     learner_level を渡すと、語ごとに「学習者にとって未知か」の判定（unfamiliar）も求める。
     """
     token_fields: dict[str, Any] = {
         # スキーマ上は必須（strict）。受け取り時に書き漏らしがあっても空欄として扱う
-        col.key: (str, Field(default="", description=f"{col.label}: {col.description}".strip()))
+        col.key: (str, Field(default="", description=native.fill(f"{col.label}: {col.description}".strip())))
         for col in lang.table_columns
     }
     token_fields["roots"] = (
@@ -142,11 +168,24 @@ def build_llm_schema(lang: LanguageConfig, subs: Sequence[SubLang] = (), learner
         token_fields["unfamiliar"] = (
             bool, Field(default=False, description=f"学習者（{learner_level}）がこの語を知らない・あやふやだと思われるなら true"),
         )
+    catalog = load_catalog(lang.language_name, localized=False)
+    if catalog and catalog.paradigms:
+        token_fields["paradigm"] = (str, Field(
+            default="", json_schema_extra={"enum": [p.id for p in catalog.paradigms] + [""]},
+            description="この語の語形変化の型（「文法の目次」の変化の型の id）。語形変化しない語・当てはまらない語は空文字",
+        ))
+    feats = catalog.features if catalog else []
+    if feats:
+        token_fields["features"] = (list[str], Field(
+            default_factory=list, json_schema_extra={"items": {"type": "string", "enum": feats}},
+            description="この語形が持つ文法特徴を候補からすべて選ぶ（例: 主格・単数・女性 / 3人称・複数・現在・直説法・能動態）。"
+                        "母語にかかわらず候補の語をそのまま使う。該当がなければ空配列",
+        ))
     Token = create_model("Token", **token_fields)  # type: ignore[call-overload]
     Root = create_model(  # type: ignore[call-overload]
         "Root",
         __base__=RootEntry,
-        cognates=(list[str], Field(default_factory=list, description=f"{lang.root_cognates.label}: {lang.root_cognates.description}")),
+        cognates=(list[str], Field(default_factory=list, description=native.fill(f"{lang.root_cognates.label}: {lang.root_cognates.description}"))),
     )
     Seg = create_model(  # type: ignore[call-overload]
         "Segment",
@@ -184,12 +223,19 @@ def build_llm_schema(lang: LanguageConfig, subs: Sequence[SubLang] = (), learner
         topic=(str, Field(default="", description="grammar_points の topic と対応する場合はその topic。なければ空文字")),
     )
 
+    GP: Any = GrammarPointBase
+    if catalog:
+        GP = create_model(  # type: ignore[call-overload]
+            "GrammarPoint", __base__=GrammarPointBase,
+            item=(str, Field(default="", json_schema_extra={"enum": list(catalog.items) + [""]},
+                             description="この文法事項がいちばんよく当てはまる「文法の目次」の見出し id。どれにも当てはまらなければ空文字")),
+        )
     return create_model(  # type: ignore[call-overload]
         "TextAnalysis",
-        translation=(str, Field(description=f"原文全体の自然な{lang.target_language}訳")),
+        translation=(str, Field(description=f"原文全体の自然な{native.ja}訳")),
         tokens=(list[Token], Field(description="原文の語を出現順に分解したテーブル")),
         roots=(list[Root], Field(description="抽出した重要語根")),
-        grammar_points=(list[GrammarPoint], Field(description="特筆すべき構文・文法事項")),
+        grammar_points=(list[GP], Field(description="特筆すべき構文・文法事項")),
         sentences=(list[Sent], Field(default_factory=list, description="原文を文（詩の場合は行）ごとに区切ったもの。訳との対応付きで、全体を出現順に覆う")),
         groups=(list[Grp], Field(default_factory=list, description="構造をつかむのに役立つ句・節のまとまり")),
         **top_extra,
@@ -244,26 +290,50 @@ class LLMError(Exception):
     """ユーザーにそのまま表示できるメッセージを持つ例外。"""
 
 
+class LLMBusyError(LLMError):
+    """AI のサーバーが混雑している（時間をおけば通る見込みがある）。"""
+
+
 def _friendly_error(e: Exception, *, model: str, base_url: str, timeout: float) -> LLMError:
     if isinstance(e, openai.APITimeoutError):
-        return LLMError(
-            f"LLM の応答がタイムアウトしました（{timeout:.0f} 秒）。"
-            "原文を短く区切るか、settings.yaml の timeout_seconds を延ばしてください。"
-        )
+        return LLMError(_t("err.timeout", s=f"{timeout:.0f}"))
     if isinstance(e, openai.APIConnectionError):
-        hint = " Ollama の場合は `ollama serve` が起動しているか確認してください。" if "11434" in base_url else ""
-        return LLMError(f"エンドポイントに接続できません: {base_url}。{hint}")
+        hint = " " + _t("err.ollama_hint") if "11434" in base_url else ""
+        return LLMError(_t("err.connect", url=base_url) + hint)
     if isinstance(e, openai.AuthenticationError):
-        return LLMError("API キーが無効です。サイドバーの API Key または .env を確認してください。")
+        return LLMError(_t("err.auth"))
     if isinstance(e, openai.PermissionDeniedError):
-        return LLMError("このモデル / API へのアクセス権がありません。")
+        return LLMError(_t("err.permission"))
     if isinstance(e, openai.NotFoundError):
-        return LLMError(f"モデル '{model}' が見つかりません。モデル名と Base URL を確認してください。")
+        return LLMError(_t("err.model_not_found", model=model))
     if isinstance(e, openai.RateLimitError):
-        return LLMError("レート制限または利用上限に達しました。しばらく待ってから再実行してください。")
+        return LLMError(_t("err.rate_limit"))
+    if _busy(e):
+        return LLMBusyError(_t("err.busy", code=e.status_code, model=model))
     if isinstance(e, openai.APIStatusError):
-        return LLMError(f"API エラー ({e.status_code}): {_short(str(e))}")
-    return LLMError(f"予期しないエラー: {type(e).__name__}: {_short(str(e))}")
+        return LLMError(_t("err.api", code=e.status_code, msg=_short(str(e))))
+    return LLMError(_t("err.unexpected", msg=f"{type(e).__name__}: {_short(str(e))}"))
+
+
+# 混雑（Gemini の 503 "high demand" など）は数秒〜数十秒で収まることが多い。
+# SDK の自動再試行（約 1 秒）で足りないときに、この秒数ずつ待って呼び直す。
+_BUSY_WAITS = (5.0, 12.0)
+
+
+def _busy(e: Exception) -> bool:
+    """AI のサーバーが混雑している（503 / 529）。"""
+    return isinstance(e, openai.APIStatusError) and e.status_code in (503, 529)
+
+
+def _create(client: OpenAI, kwargs: dict[str, Any], waits: list[float]) -> Any:
+    """chat.completions.create。混雑なら waits を先頭から使って待ち、呼び直す（waits は使い切り）。"""
+    while True:
+        try:
+            return client.chat.completions.create(**kwargs)
+        except openai.APIStatusError as e:
+            if not (_busy(e) and waits):
+                raise
+            time.sleep(waits.pop(0))
 
 
 def _short(s: str, n: int = 300) -> str:
@@ -314,8 +384,34 @@ def list_models(s: LLMSettings) -> list[str]:
         raise _friendly_error(e, model=s.model, base_url=s.base_url, timeout=s.timeout) from e
 
 
+def ping(s: LLMSettings) -> None:
+    """選んだモデルに短い文を送り、実際に応答できるかを確かめる（接続テスト用）。
+
+    モデル一覧の取得だけでは、モデル名の誤り・権限・混雑（503）がわからないため。
+    Raises: LLMError
+    """
+    if s.kind == "anthropic" or not s.model:
+        return
+    try:
+        make_client(s).chat.completions.create(
+            model=s.model, messages=[{"role": "user", "content": "Reply with OK."}])
+    except Exception as e:  # noqa: BLE001
+        raise _friendly_error(e, model=s.model, base_url=s.base_url, timeout=s.timeout) from e
+
+
+def output_language_rule(native: Native) -> str:
+    return (
+        f"## 出力言語 / Output language\n"
+        f"- 訳・意味・品詞と文法情報・解説・注・訳文の区切り（segments）など、自然言語で書く欄はすべて{native.ja}で書く"
+        "（原文の語形・辞書形・語根を除く）。\n"
+        f"- Write every natural-language field (translations, meanings, grammatical labels, explanations, notes, "
+        f"segments) in {native.en}. Keep source-language forms, lemmas and roots as they are."
+    )
+
+
 def build_system_prompt(
-    lang: LanguageConfig, schema: dict | None, subs: Sequence[SubLang] = (), learner_level: str = ""
+    lang: LanguageConfig, schema: dict | None, subs: Sequence[SubLang] = (), learner_level: str = "",
+    native: Native = JAPANESE,
 ) -> str:
     cols = "\n".join(f"- `{c.key}`（{c.label}）: {c.description}" for c in lang.table_columns)
     parts = [
@@ -324,7 +420,7 @@ def build_system_prompt(
         "## 構文・文法事項の抽出基準\n" + (lang.grammar_extraction_rules.strip() or "- 特筆すべき構文を抽出する。"),
         "## 分解テーブル（tokens）の各フィールド\n" + cols,
     ]
-    if lang.parts_of_speech:
+    if lang.parts_of_speech and native.ja == "日本語":
         parts.append("## 使用する品詞名\n" + "、".join(lang.parts_of_speech))
     parts.append(
         f"## 語根の関連語（roots[].cognates ＝「{lang.root_cognates.label}」）\n"
@@ -354,7 +450,7 @@ def build_system_prompt(
             lvl = f"学習者のレベル: {x.level}。このレベルで無理なく読める語彙・構文にする" if x.level else "平易な語彙・構文にする"
             lines.append(f"  - `{x.key}`（{x.name}・{x.label}）: {lvl}")
         parts.append(
-            "## 副訳（主訳の日本語訳に加えて並べる、学習者がすでに読める言語の訳）\n"
+            f"## 副訳（主訳の{native.ja}訳に加えて並べる、学習者がすでに読める言語の訳）\n"
             "- 次の言語でも訳す:\n" + "\n".join(lines) + "\n"
             "- 副訳は原文の理解を助けるためのもの。自然さよりも、原文の語順・構造・語の対応が透けて見えることを優先した直訳寄りにする"
             "（ただし文法的に正しい文にする）。原文と同根の語（cognate）が自然に使えるときはそれを選ぶ。\n"
@@ -368,14 +464,39 @@ def build_system_prompt(
             "- このレベルの学習者が知らない、または意味があやふやだと思われる語だけ true にする。"
             "基本語彙・このレベルで習得済みと考えられる語は false。"
         )
+    catalog = load_catalog(lang.language_name, localized=False)
+    if catalog:
+        toc = "\n".join(
+            f"- {ch}: " + " / ".join(f"`{it.id}` {it.title}" for it in items) for ch, items in catalog.chapters
+        )
+        para = ""
+        if catalog.paradigms:
+            para = (
+                "- tokens[].paradigm: 語形変化する語（名詞・形容詞・代名詞・動詞・分詞など）に、その語の変化の型の id を入れる"
+                "（候補: " + "、".join(f"`{p.id}`" for p in catalog.paradigms) + "）。"
+                "語形ではなく語そのものの型を選ぶ（受動態や接続法の形でも、動詞なら活用の型）。変化しない語は空文字。\n"
+            )
+        feats = ""
+        if catalog.features:
+            feats = (
+                "- tokens[].features: 語形変化する語に、その語形が持つ文法特徴を候補の語からすべて選んで入れる"
+                "（候補: " + "、".join(catalog.features) + "）。学習者の母語にかかわらず、候補の語をそのまま使う。\n"
+            )
+        parts.append(
+            "## 文法の目次（学習者の文法書の見出し）\n"
+            "- grammar_points[].item: その文法事項がいちばんよく当てはまる見出しの id。どれにも当てはまらなければ空文字。"
+            "topic はその事項の短い名前（見出しと同じでなくてよい）。\n"
+            + para + feats + "### 見出し\n" + toc
+        )
     parts.append(
         "## 出力形式\n"
         "- 指定された JSON スキーマに厳密に従う JSON オブジェクトのみを出力する。前置き・後書き・コードフェンスは不要。\n"
         "- tokens[].roots には roots[].root と完全に同じ文字列を入れる。"
     )
+    parts.append(output_language_rule(native))
     if schema is not None:
         parts.append(_schema_section(schema))
-    return "\n\n".join(parts)
+    return native.fill("\n\n".join(parts))
 
 
 def _schema_section(schema: dict) -> str:
@@ -406,7 +527,7 @@ def call_structured(
     *,
     name: str = "output",
     effort: str | None = None,
-    too_long: str = "出力が長すぎて途中で切れました。入力をもう少し短く区切ってください。",
+    too_long: str = "",
 ) -> tuple[BaseModel, str]:
     """system / user プロンプトで LLM を呼び、Model の形に検証済みの出力を返す。
 
@@ -419,8 +540,9 @@ def call_structured(
         LLMError: ユーザー向けメッセージ付きのエラー
     """
     if not s.model:
-        raise LLMError("モデル名が指定されていません。")
+        raise LLMError(_t("err.no_model"))
     schema = json_schema_for(Model)
+    too_long = too_long or _t("err.too_long")
     if s.kind == "anthropic":
         from core import claude_backend
 
@@ -434,6 +556,8 @@ def call_structured(
         modes = [cached] + [m for m in modes if m != cached]
 
     failures: list[str] = []
+    waits = list(_BUSY_WAITS)
+    busy: Exception | None = None
     for mode in modes:
         system_prompt = system if mode == "json_schema" else system + "\n\n" + _schema_section(schema)
         kwargs: dict[str, Any] = dict(
@@ -453,12 +577,17 @@ def call_structured(
             kwargs["response_format"] = {"type": "json_object"}
 
         try:
-            resp = client.chat.completions.create(**kwargs)
+            resp = _create(client, kwargs, waits)
         except (openai.BadRequestError, openai.UnprocessableEntityError) as e:
             # response_format 非対応などはモードを落として再試行
             failures.append(f"[{mode}] {_short(str(e), 160)}")
             continue
         except Exception as e:  # noqa: BLE001
+            if _busy(e) and mode == "json_schema" and mode != modes[-1]:
+                # 待っても混雑が続くときは、制約の軽い json_object でもう一度だけ試す
+                busy = e
+                failures.append(f"[{mode}] {_short(str(e), 160)}")
+                continue
             raise _friendly_error(e, model=s.model, base_url=s.base_url, timeout=s.timeout) from e
 
         if not resp.choices:
@@ -467,7 +596,7 @@ def call_structured(
         choice = resp.choices[0]
         msg = choice.message
         if getattr(msg, "refusal", None):
-            raise LLMError(f"モデルが応答を拒否しました: {msg.refusal}")
+            raise LLMError(_t("err.refusal", msg=msg.refusal))
         if choice.finish_reason == "length":
             raise LLMError(too_long)
 
@@ -480,7 +609,9 @@ def call_structured(
         _MODE_CACHE[cache_key] = mode
         return raw, mode
 
-    raise LLMError("LLM から有効な構造化出力を得られませんでした。\n" + "\n".join(failures))
+    if busy is not None:
+        raise _friendly_error(busy, model=s.model, base_url=s.base_url, timeout=s.timeout) from busy
+    raise LLMError(_t("err.no_valid_output") + "\n" + "\n".join(failures))
 
 
 def analyze(
@@ -490,6 +621,7 @@ def analyze(
     title: str = "",
     subs: Sequence[SubLang] = (),
     learner_level: str = "",
+    native: Native = JAPANESE,
 ) -> tuple[AnalysisResult, str]:
     """原文を解析する。
 
@@ -499,13 +631,13 @@ def analyze(
         LLMError: ユーザー向けメッセージ付きのエラー
     """
     if not source_text.strip():
-        raise LLMError("原文が空です。")
-    Model = build_llm_schema(lang, subs, learner_level)
+        raise LLMError(_t("err.empty_source"))
+    Model = build_llm_schema(lang, subs, learner_level, native)
     raw, mode = call_structured(
-        build_system_prompt(lang, None, subs, learner_level),
+        build_system_prompt(lang, None, subs, learner_level, native),
         build_user_prompt(lang, source_text, title),
         Model, s, name="text_analysis",
-        too_long="出力が長すぎて途中で切れました。原文をもう少し短く区切って解析してください。",
+        too_long=_t("err.too_long_source"),
     )
     return normalize(raw, lang), mode
 
@@ -558,6 +690,10 @@ def normalize(raw: BaseModel | dict, lang: LanguageConfig) -> AnalysisResult:
             )
 
     role_keys = {r.key for r in lang.sentence_roles}
+    catalog = load_catalog(lang.language_name, localized=False)
+    item_ids = set(catalog.items) if catalog else set()
+    paradigm_ids = {p.id for p in catalog.paradigms} if catalog else set()
+    feature_set = set(catalog.features) if catalog else set()
     tokens: list[TokenRow] = []
     for t in data.get("tokens", []):
         cells = {k: str(t.get(k, "") or "").strip() for k in col_keys}
@@ -568,6 +704,8 @@ def normalize(raw: BaseModel | dict, lang: LanguageConfig) -> AnalysisResult:
             "ending_note": str(t.get("ending_note") or "").strip(),
             "unfamiliar": bool(t.get("unfamiliar")),
             "new": bool(t.get("new")),
+            "paradigm": t.get("paradigm") if t.get("paradigm") in paradigm_ids else "",
+            "features": _dedupe([f for f in (t.get("features") or []) if f in feature_set]),
         }
         refs: list[str] = []
         for ref in t.get("roots", []) or []:
@@ -588,10 +726,14 @@ def normalize(raw: BaseModel | dict, lang: LanguageConfig) -> AnalysisResult:
         topic = (g.get("topic") or "").strip()
         if not topic or topic in grammar:
             continue
+        item = str(g.get("item") or "").strip()
+        if item not in item_ids:  # 目次にない id・未指定は、名前から振り分けを試みる
+            item = catalog.match(topic) if catalog else ""
         grammar[topic] = GrammarPoint(
             topic=topic,
             explanation=(g.get("explanation") or "").strip(),
             example=(g.get("example") or "").strip(),
+            item=item,
         )
 
     sentences, groups = _normalize_structure(data, len(tokens), role_keys, set(grammar))

@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -24,7 +24,22 @@ SETTINGS_PATH = CONFIG_DIR / "settings.yaml"
 # LLM 出力スキーマ側で使うため、列キーとしては使えない名前
 RESERVED_COLUMN_KEYS = {"roots", "i", "role", "stem", "ending", "ending_note", "unfamiliar", "new"}
 
-load_dotenv(PROJECT_ROOT / ".env")
+ENV_PATH = PROJECT_ROOT / ".env"
+
+
+def _load_env() -> None:
+    """.env を読む。API キー（*_API_KEY）だけは .env の値を OS の環境変数より優先する。
+
+    「設定」画面で保存したキーは .env に入る。Gemini CLI などが OS に残した別のキーが
+    あると、再起動後にそちらが使われて「接続テストは通るのに解析が失敗する」ことになるため。
+    """
+    load_dotenv(ENV_PATH)
+    for k, v in dotenv_values(ENV_PATH).items():
+        if k.endswith("_API_KEY") and v:
+            os.environ[k] = v
+
+
+_load_env()
 
 
 class ConfigError(Exception):
@@ -52,7 +67,7 @@ class ColumnDef(BaseModel):
 
 
 class CognateDef(BaseModel):
-    """語根ノートに載せる「関連語」欄の定義（例: ラテン語 → 英語の関連語）。"""
+    """語根に添える「関連語」欄の定義（例: ラテン語 → 英語の関連語）。"""
 
     label: str = "関連語"
     description: str = "この語根に由来する、学習者の理解に役立つ他言語の語。「単語（日本語の意味）」の形式で 2〜5 個"
@@ -89,7 +104,7 @@ DEFAULT_ROLES = [
 class LanguageConfig(BaseModel):
     language_name: str
     display_name: str = ""
-    target_language: str = "日本語"
+    target_language: str = ""  # 以前の版の設定（いまは学習者の母語を使う）
     tags: list[str] = Field(default_factory=list)
     section_label: str = "Section"
     table_columns: list[ColumnDef]
@@ -106,6 +121,9 @@ class LanguageConfig(BaseModel):
     answer_equivalents: list[list[str]] = Field(default_factory=list)
     # ホーム画面の地図用: コア語彙リスト（よく使われる順の基本語。プロジェクトからの相対パス）
     core_vocab: str = ""
+    # 「読む」画面の例文（初めての人が試すため）と、その出典
+    sample: str = ""
+    sample_title: str = ""
 
     @model_validator(mode="after")
     def _check(self) -> "LanguageConfig":
@@ -202,6 +220,7 @@ class ProviderConfig:
     models: list[str]
     fallback_api_key: str = ""
     kind: str = "openai"  # openai（OpenAI 互換） | anthropic（Claude）
+    key_url: str = ""  # API キーを取得するページ（初期設定のリンク）
 
     def resolve_api_key(self) -> str:
         return os.getenv(self.api_key_env, "") or self.fallback_api_key
@@ -240,6 +259,7 @@ class Settings:
     tests_dir: str = "50_Tests"
     quiz_batch_size: int = 10
     quiz_sentences: int = 5
+    db_path: str = "library/babel.db"  # 学習データ（SQLite）。相対パスはプロジェクトのフォルダーから
 
 
 def load_settings() -> Settings:
@@ -248,6 +268,7 @@ def load_settings() -> Settings:
     llm = data.get("llm") or {}
     ui = data.get("ui") or {}
     quiz = data.get("quiz") or {}
+    storage = data.get("storage") or {}
 
     providers: dict[str, ProviderConfig] = {}
     for key, p in (llm.get("providers") or {}).items():
@@ -262,6 +283,7 @@ def load_settings() -> Settings:
             models=models,
             fallback_api_key=str(p.get("fallback_api_key", "")),
             kind=str(p.get("kind", "openai")),
+            key_url=str(p.get("key_url", "")),
         )
     if not providers:
         raise ConfigError("settings.yaml に llm.providers が定義されていません")
@@ -303,4 +325,16 @@ def load_settings() -> Settings:
         tests_dir=str(vault.get("tests_dir", "50_Tests")),
         quiz_batch_size=max(1, _num(quiz.get("batch_size"), 10, int)),
         quiz_sentences=max(0, _num(quiz.get("sentences"), 5, int)),
+        db_path=os.getenv("BABEL_DB_PATH") or str(storage.get("db_path") or "library/babel.db"),
     )
+
+
+def save_env_var(name: str, value: str) -> None:
+    """API キーなどを .env に書き（git 管理外）、いまのプロセスにも反映する。"""
+    from dotenv import set_key
+
+    if not re.fullmatch(r"[A-Z][A-Z0-9_]*", name or ""):
+        raise ConfigError(f"invalid environment variable name: {name!r}")
+    ENV_PATH.touch(exist_ok=True)
+    set_key(str(ENV_PATH), name, value)
+    os.environ[name] = value

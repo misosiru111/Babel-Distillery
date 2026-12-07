@@ -45,19 +45,30 @@ function skeleton(parent) {
     <div class="langs"></div>
     <div class="ctl">
       <span class="zl"></span>
-      <button class="zin" type="button" title="拡大">+</button>
-      <button class="zout" type="button" title="縮小">−</button>
-      <button class="zfit" type="button" title="世界全体を表示">全体</button>
+      <button class="zin" type="button">+</button>
+      <button class="zout" type="button">−</button>
+      <button class="zfit" type="button"></button>
       <button class="fs" type="button"></button>
     </div>
     <div class="hud"><div class="k">World reach</div><div class="v"></div><div class="s"></div></div>
-    <div class="legend"><div class="hint">ホイールで拡大・ドラッグで移動</div>
-      <div class="sc"><span>未踏</span>${"<i></i>".repeat(6)}<span>踏破</span></div></div>
+    <div class="legend"><div class="hint"></div>
+      <div class="sc"><span class="s0"></span>${"<i></i>".repeat(6)}<span class="s1"></span></div></div>
     <div class="tip"></div>`;
   parent.appendChild(root);
   root.querySelectorAll(".legend i").forEach((el, i) => (el.style.background = gray(tone(i / 5))));
   return root;
 }
+
+// 表示言語の文言（Python 側から data.t で渡す。無ければ英語）
+const TEXT = {
+  zoom_in: "Zoom in", zoom_out: "Zoom out", fit: "World", fit_title: "Show the whole world",
+  hint: "Scroll to zoom · drag to move", none: "Unexplored", full: "Mastered",
+  more: "+{n} more languages", foot: "Population {pop} · reachable {reach}",
+  hud: "{reached} of the world's {total} people", fs: "Full screen", fs_exit: "Back",
+  fs_title: "Show the map full screen", fs_exit_title: "Exit full screen (Esc)",
+};
+let T = TEXT;
+const fmt = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => (k in v ? v[k] : ""));
 
 function tipHTML(c) {
   const rows = c.rows
@@ -65,11 +76,11 @@ function tipHTML(c) {
       `<div class="r"><div><div class="n">${esc(name)}</div><div class="st">${esc(status)}</div></div>
         <div class="p">${esc(pct)}</div><div class="g">${segs(level)}</div></div>`)
     .join("");
-  const more = c.more > 0 ? `<div class="more">ほか ${c.more} 言語</div>` : "";
+  const more = c.more > 0 ? `<div class="more">${esc(fmt(T.more, { n: c.more }))}</div>` : "";
   return `<div class="h"><b>${esc(c.n)}</b><span>${esc(c.r)}</span></div>
     <div class="bar"><i style="width:${(c.w * 100).toFixed(1)}%"></i></div>
     ${rows}${more}
-    <div class="f">人口 ${esc(c.pop)} · 通じる人 ${esc(c.reach)}</div>`;
+    <div class="f">${esc(fmt(T.foot, { pop: c.pop, reach: c.reach }))}</div>`;
 }
 
 export default function (component) {
@@ -79,6 +90,14 @@ export default function (component) {
   let root = parentElement.querySelector(".wm");
   const fresh = !root;
   if (fresh) root = skeleton(parentElement);
+  T = Object.assign({}, TEXT, data.t || {});
+  root.querySelector(".zin").title = T.zoom_in;
+  root.querySelector(".zout").title = T.zoom_out;
+  root.querySelector(".zfit").title = T.fit_title;
+  root.querySelector(".zfit").textContent = T.fit;
+  root.querySelector(".legend .hint").textContent = T.hint;
+  root.querySelector(".legend .s0").textContent = T.none;
+  root.querySelector(".legend .s1").textContent = T.full;
   const S = root.__wm || (root.__wm = {});
   if (S.cleanup) S.cleanup();
 
@@ -543,7 +562,7 @@ export default function (component) {
     setReach(`${(target * easeOut(p)).toFixed(digits)}%`);
   }
   setReach(data.reach || "0%");
-  hudS.textContent = `世界人口${data.total}のうち、話が通じる人${data.reached}`;
+  hudS.textContent = fmt(T.hud, { total: data.total, reached: data.reached });
   root.querySelector(".langs").innerHTML = (data.langs || [])
     .map(([name, level, stage]) =>
       `<div class="l"><span class="n">${esc(name)}</span><span class="g">${segs(level)}</span><span class="s">${esc(stage)}</span></div>`)
@@ -640,13 +659,35 @@ export default function (component) {
     setHover(-1);
     kick();
   };
+  // ホイールの勢い（慣性スクロール）で、拡大・縮小とページのスクロールが入れ替わらないようにする。
+  // 拡大・縮小の操作が続いているあいだ（最後のホイールから WHEEL_HOLD ms 以内）はページをスクロールさせず、
+  // ページのスクロールが続いているあいだは地図を拡大・縮小しない。
+  const WHEEL_HOLD = 450;
+  const WH = S.wheel || (S.wheel = { zoom: 0, page: 0 });
+  const onAnyWheel = (e) => {
+    if (!e.composedPath().includes(canvas)) WH.page = performance.now();
+  };
   const onWheel = (e) => {
     if (intro) return;
+    const now = performance.now();
+    if (now - WH.page < WHEEL_HOLD && now - WH.zoom >= WHEEL_HOLD) {
+      WH.page = now;  // ページのスクロールの続き
+      return;
+    }
     [mouse.x, mouse.y] = local(e);
     const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;
     const dy = e.deltaY * unit;
-    if (dy > 0 && Z.target <= 1.001) return;  // 全体表示でさらに縮小 → ページのスクロールに任せる
+    if (dy > 0 && Z.target <= 1.001) {  // 全体表示でさらに縮小
+      if (now - WH.zoom < WHEEL_HOLD) {  // 縮小の勢いが残っている → 受け流す
+        e.preventDefault();
+        WH.zoom = now;
+        return;
+      }
+      WH.page = now;  // ページのスクロールに任せる
+      return;
+    }
     e.preventDefault();
+    WH.zoom = now;
     zoomTo(Z.target * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0022)), mouse.x, mouse.y);
   };
   const onDbl = (e) => {
@@ -660,6 +701,7 @@ export default function (component) {
   canvas.addEventListener("pointercancel", onUp);
   canvas.addEventListener("pointerleave", onLeave);
   canvas.addEventListener("wheel", onWheel, { passive: false });
+  window.addEventListener("wheel", onAnyWheel, { passive: true, capture: true });
   canvas.addEventListener("dblclick", onDbl);
   root.querySelector(".zin").onclick = () => zoomTo(Z.target * 1.8, L.w / 2, L.h / 2);
   root.querySelector(".zout").onclick = () => zoomTo(Z.target / 1.8, L.w / 2, L.h / 2);
@@ -674,8 +716,8 @@ export default function (component) {
   const isFull = () => !!document.fullscreenElement && (root.getRootNode().fullscreenElement || document.fullscreenElement) === root;
   function syncFs() {
     const full = isFull();
-    fsBtn.innerHTML = full ? `${ICON_EXIT}<span>戻る</span>` : `${ICON_FS}<span>全画面</span>`;
-    fsBtn.title = full ? "全画面を終了（Esc）" : "地図を全画面で表示";
+    fsBtn.innerHTML = full ? `${ICON_EXIT}<span>${esc(T.fs_exit)}</span>` : `${ICON_FS}<span>${esc(T.fs)}</span>`;
+    fsBtn.title = full ? T.fs_exit_title : T.fs_title;
   }
   fsBtn.onclick = () => {
     if (isFull()) document.exitFullscreen();
@@ -703,6 +745,7 @@ export default function (component) {
     canvas.removeEventListener("pointercancel", onUp);
     canvas.removeEventListener("pointerleave", onLeave);
     canvas.removeEventListener("wheel", onWheel);
+    window.removeEventListener("wheel", onAnyWheel, { capture: true });
     canvas.removeEventListener("dblclick", onDbl);
     document.removeEventListener("fullscreenchange", syncFs);
     window.removeEventListener("resize", fitHeight);

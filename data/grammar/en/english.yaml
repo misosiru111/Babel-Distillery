@@ -1,0 +1,73 @@
+# ===========================================================================
+#  English grammar book — English headings (overlay on data/grammar/english.yaml)
+#  Only display text lives here; ids and aliases come from the base file.
+# ===========================================================================
+
+source: Arranged after common English grammars
+
+chapters:
+  文型と語順: Sentence patterns and word order
+  時制と相: Tense and aspect
+  態と法: Voice and mood
+  準動詞: Non-finite verbs
+  節: Clauses
+  その他: Other
+
+items:
+  en-pattern:
+    title: Basic sentence patterns (SV, SVO, SVC, SVOO, SVOC)
+    about: The elements a verb takes (objects, complements) set the frame of the sentence. Word order shows each role, so it is fairly fixed.
+  en-inversion:
+    title: Inversion and cleft sentences
+    about: Putting a negative word or a place phrase first swaps subject and verb (Never have I seen …). It is … that … highlights one part of the sentence.
+  en-there:
+    title: There is / are and dummy it
+    about: There is / are … states that something exists. A long subject or object moves to the end, with it standing in its place (It is easy to …).
+  en-tense:
+    title: Present, past and future
+    about: The present tense is for habits and general facts, the past for past events. The future uses will, be going to, the present progressive and more.
+  en-perfect:
+    title: Perfect tenses
+    about: have + past participle. Completion, experience or continuation up to a point in time, linking that point to what came before.
+  en-progressive:
+    title: Progressive (continuous) forms
+    about: be + -ing. Something in progress at a given time, a temporary state, or a plan for the near future.
+  en-passive:
+    title: Passive voice
+    about: be + past participle, "is …-ed". The agent appears with by … but is often left out.
+  en-modal:
+    title: Modal verbs
+    about: can, may, must, should, will, would and others express ability, permission, obligation, likelihood and intention.
+  en-subjunctive:
+    title: Subjunctive and unreal conditionals
+    about: Hypotheses contrary to fact shift the tense one step back (If I were …, If I had known …). Also after wish, as if, I'd rather and similar phrases.
+  en-infinitive:
+    title: Infinitives
+    about: to + base form, used as a noun (to do = doing), an adjective (something to do) or an adverb (in order to do).
+  en-gerund:
+    title: Gerunds
+    about: The -ing form as a noun, "doing". It can follow a preposition. Some verbs take an infinitive, others a gerund.
+  en-participle:
+    title: Participles and participle clauses
+    about: Present participles (…-ing) and past participles (…-ed) modify nouns. A phrase starting with a participle can show time, reason or accompanying circumstances.
+  en-relative:
+    title: Relative clauses
+    about: Clauses starting with who, which, that, whose, where, when and others describe a noun. With commas they add extra information (non-defining).
+  en-noun-clause:
+    title: Noun clauses (that-clauses, indirect questions)
+    about: Clauses with that, whether or a question word act as subject, object or complement. Indirect questions use statement word order.
+  en-adverb-clause:
+    title: Adverbial clauses (time, reason, condition, concession)
+    about: Clauses with when, because, if, although and others give the time, reason, condition or concession for the main clause.
+  en-compare:
+    title: Comparison
+    about: as … as (equal), -er / more … than (more), the -est / most (most). Also the + comparative, the + comparative.
+  en-phrasal:
+    title: Phrasal verbs and idioms
+    about: A verb plus an adverb or preposition (give up, look after …) often means something you can't guess from the verb alone.
+  en-article:
+    title: Articles and determiners
+    about: a / an for something not specified, the for something both speaker and listener can identify. Countability matters too.
+  en-prep:
+    title: Prepositions
+    about: in, on, at, for, by and others join a noun to show place, time, means or relationship.

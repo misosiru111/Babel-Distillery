@@ -16,6 +16,9 @@ dataframeHeaderTextColor = "#6B6B6B"
 showWidgetBorder = true
 showSidebarBorder = true
 baseRadius = "2px"
+# 上部のナビゲーションのすぐ下から本文を始める
+paddingTop = "0.75rem"
+paddingBottom = "4rem"
 buttonRadius = "2px"
 baseFontSize = 15
 baseFontWeight = 400
