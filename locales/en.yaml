@@ -234,7 +234,7 @@ quiz:
   untaken: Not taken
   pick: Quiz
   hint: Hints
-  hint_help: Show the translation frame, grammar hints and meanings of words you may not know
+  hint_help: Show grammar hints and meanings of words you may not know
   answer: Answer
   sentences: Sentences — translate the underlined parts
   grade: Check answers
@@ -290,6 +290,7 @@ set:
   key_optional: Not needed
   model: Model
   model_help: You can type a model name that isn't listed
+  model_help_live: Models available with this key ({n}). You can also type a model name that isn't listed
   advanced: Advanced
   base_url_help: For an OpenAI-compatible endpoint or any other non-default server
   effort_help: How hard the model thinks. Higher is more precise but slower and costlier

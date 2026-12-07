@@ -77,10 +77,9 @@ def _source_html(it: Item, only: int | None = None) -> str:
 
 
 def _sentence_html(it: Item, show_hint: bool, only: int | None = None) -> str:
-    """文の問題: 出題する文と、ヒント（訳文の枠・語の意味）。手がかりのない以前のテストは、いつも訳文の枠を見せる。"""
-    cued = _spans(it) is not None
+    """文の問題: 出題する文（訳す部分に下線と番号）と、訳文の枠（同じ番号の空欄）。ヒントでは語の意味も見せる。"""
     out = f'<div class="src">{_source_html(it, only)}</div>'
-    if show_hint or not cued:
+    if it.template:
         out += f'<div class="tpl">{_template_html(it.template, only)}</div>'
     if show_hint and it.gloss:
         out += f'<div class="gl">{esc(it.gloss)}</div>'
@@ -229,7 +228,7 @@ with st.container(horizontal=True, vertical_alignment="center"):
     graded = res is not None
     words = [it for it in part.items if it.kind == "word"]
     sents = [it for it in part.items if it.kind == "sentence"]
-    hints = any(b.hint for it in sents for b in it.blanks) or any(it.gloss or _spans(it) for it in sents)
+    hints = any(b.hint for it in sents for b in it.blanks) or any(it.gloss for it in sents)
     st.space("stretch")
     show_hint = st.toggle(t("quiz.hint"), key=f"{kb}_hint", disabled=not hints, help=t("quiz.hint_help"))
     with st.popover("", icon=":material/autorenew:", help=t("quiz.remake")):

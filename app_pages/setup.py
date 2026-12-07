@@ -15,7 +15,7 @@ from core.config_loader import ConfigError, save_env_var
 from core.i18n import t
 from core.languages import support
 from core.learner import KnownLanguage, LLMPrefs, Profile, profile_exists, save_profile
-from core.llm_analyzer import LLMError, LLMSettings, list_models
+from core.llm_analyzer import LLMError, LLMSettings, chat_models, list_models
 from ui import context
 
 ctx = context.get()
@@ -130,15 +130,19 @@ else:
                   help=t("set.api_key_help", env=prov.api_key_env))
     if prov.key_url:
         st.markdown(f":material/open_in_new: [{t('setup.get_key')}]({prov.key_url})")
-    st.selectbox(t("set.model"), [m for m in dict.fromkeys([prov.default_model, *prov.models]) if m],
-                 key=f"su_model_{prov.key}", accept_new_options=True, help=t("set.model_help"))
-    if st.button(t("set.test"), icon=":material/network_check:", type="tertiary"):
+    avail, why = context.available_models(LLMSettings(
+        base_url=prov.base_url, api_key=(ss.get("su_key") or os.getenv(prov.api_key_env, "") or prov.fallback_api_key).strip(),
+        model="", kind=prov.kind))
+    st.selectbox(t("set.model"), context.model_options(prov, avail), key=f"su_model_{prov.key}",
+                 accept_new_options=True,
+                 help=t("set.model_help_live", n=len(avail)) if avail else t("set.model_help") + (f"\n\n{why}" if why else ""))
+    if st.button(t("set.test"), icon=":material/network_check:", type="tertiary", on_click=context.clear_models):
         s = LLMSettings(base_url=prov.base_url, api_key=(ss.get("su_key") or os.getenv(prov.api_key_env, "")
                                                          or prov.fallback_api_key).strip(),
                         model=ss.get(f"su_model_{prov.key}") or prov.default_model, kind=prov.kind, timeout=30)
         try:
             with st.spinner(t("set.testing")):
-                n = len(list_models(s))
+                n = len(chat_models(list_models(s)))
             st.success(t("set.test_ok", n=n), icon=":material/check:")
         except LLMError as e:
             st.error(str(e))

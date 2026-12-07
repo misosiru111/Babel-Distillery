@@ -384,6 +384,22 @@ def list_models(s: LLMSettings) -> list[str]:
         raise _friendly_error(e, model=s.model, base_url=s.base_url, timeout=s.timeout) from e
 
 
+# 文章の解析に使えないモデル（埋め込み・音声・画像・動画・リアルタイムなど）
+_NON_CHAT = re.compile(
+    r"embed|tts|whisper|dall-e|imagen|image|veo|sora|audio|realtime|transcri|moderation|aqa|lyria|live|robotics"
+    r"|search|computer-use|davinci|babbage|banana|genie", re.I)
+
+
+def model_id(name: str) -> str:
+    """Gemini の一覧の「models/…」を、呼び出しにもそのまま使える短い名前にする。"""
+    return name[len("models/"):] if name.startswith("models/") else name
+
+
+def chat_models(ids: Sequence[str]) -> list[str]:
+    """モデル一覧から、文章の解析に使えるものだけを残す。"""
+    return sorted(dict.fromkeys(model_id(i) for i in ids if not _NON_CHAT.search(i)))
+
+
 def ping(s: LLMSettings) -> None:
     """選んだモデルに短い文を送り、実際に応答できるかを確かめる（接続テスト用）。
 

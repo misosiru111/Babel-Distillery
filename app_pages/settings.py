@@ -13,7 +13,7 @@ from core.config_loader import ConfigError, save_env_var
 from core.i18n import t
 from core.languages import support
 from core.learner import KnownLanguage, save_profile
-from core.llm_analyzer import LLMBusyError, LLMError, LLMSettings, list_models, ping
+from core.llm_analyzer import LLMBusyError, LLMError, LLMSettings, chat_models, list_models, ping
 from core.store import PROJECT_DIR, StoreError, db_file
 from core.vault_import import VaultImportError, import_vault
 from ui import context
@@ -22,7 +22,6 @@ ctx = context.get()
 ss = st.session_state
 profile, registry, settings, store = ctx.profile, ctx.registry, ctx.settings, ctx.store
 all_langs = list(registry.languages)
-ss.setdefault("fetched_models", {})
 
 
 def mark(key: str) -> str:
@@ -96,11 +95,15 @@ with tab_ai:
         placeholder=t("set.key_saved") if has_key else (t("set.key_optional") if prov.fallback_api_key else "sk-…"),
         help=t("set.api_key_help", env=prov.api_key_env),
     )
-    model_opts = list(dict.fromkeys(
-        ([cur.model] if same else []) + [prov.default_model] + prov.models + ss.fetched_models.get(prov_key, [])
-    ))
-    model = st.selectbox(t("set.model"), [m for m in model_opts if m], key=f"set_model_{prov_key}",
-                         accept_new_options=True, help=t("set.model_help"))
+    # いまの接続先とキー（入力中のものを含む）で使えるモデルを問い合わせて、選択肢にする
+    url_now = ss.get(f"set_url_{prov_key}", profile.llm.base_url if same else "") or prov.base_url
+    avail, why = context.available_models(LLMSettings(
+        base_url=url_now.strip(), api_key=(api_key or os.getenv(prov.api_key_env, "") or prov.fallback_api_key).strip(),
+        model="", kind=prov.kind))
+    model = st.selectbox(
+        t("set.model"), context.model_options(prov, avail, cur.model if same else ""), key=f"set_model_{prov_key}",
+        accept_new_options=True,
+        help=t("set.model_help_live", n=len(avail)) if avail else t("set.model_help") + (f"\n\n{why}" if why else ""))
     with st.expander(t("set.advanced"), icon=":material/tune:"):
         base_url = st.text_input("Base URL", value=(profile.llm.base_url if same else ""), key=f"set_url_{prov_key}",
                                  placeholder=prov.base_url or "https://api.anthropic.com", help=t("set.base_url_help"))
@@ -122,15 +125,14 @@ with tab_ai:
                            effort=effort or settings.effort)
 
     with st.container(horizontal=True):
-        if st.button(t("set.test"), icon=":material/network_check:"):
+        if st.button(t("set.test"), icon=":material/network_check:", on_click=context.clear_models):
             try:
                 test_llm = _llm_from_inputs()
                 with st.spinner(t("set.testing")):
                     ids = list_models(test_llm)
-                ss.fetched_models[prov_key] = ids[:50]
                 with st.spinner(t("set.testing_model", model=test_llm.model)):
                     ping(test_llm)
-                st.success(t("set.test_ok", n=len(ids)), icon=":material/check:")
+                st.success(t("set.test_ok", n=len(chat_models(ids))), icon=":material/check:")
             except LLMBusyError:
                 st.warning(t("set.test_busy", model=test_llm.model), icon=":material/hourglass_top:")
             except LLMError as e:

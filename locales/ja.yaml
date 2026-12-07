@@ -216,7 +216,7 @@ quiz:
   untaken: 未受験
   pick: テスト
   hint: ヒント
-  hint_help: 訳文の枠・文法情報・知らないかもしれない語の意味を表示します
+  hint_help: 文法情報と、知らないかもしれない語の意味を表示します
   answer: 答え
   sentences: 文 — 下線の部分を訳す
   grade: 採点
@@ -272,6 +272,7 @@ set:
   key_optional: 不要
   model: モデル
   model_help: 一覧にないモデル名は直接入力できます
+  model_help_live: このキーで使えるモデル（{n}件）です。一覧にないモデル名は直接入力できます
   advanced: 詳細
   base_url_help: OpenAI互換のエンドポイントなど、既定と違う接続先を使うとき
   effort_help: 推論の深さ。高いほど精密ですが、時間と費用が増えます

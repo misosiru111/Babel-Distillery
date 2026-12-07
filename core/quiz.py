@@ -161,8 +161,9 @@ def _system_prompt(lang: LanguageConfig, primary: str, n_words: int, n_sent: int
 - lemma_accept: 辞書形として正解にする別の書き方（綴りの異形など）。なければ空配列。
 
 ## 文の問題（to_primary と to_target を各 {n_sent} 文）
-学習者には source の文だけを見せ、今回の語に当たる部分（blanks[].cue）に下線と番号を付けて、その部分を訳させる。
-template（訳文の枠）・hint・gloss は、学習者がヒントを開いたときだけ表示するので、source だけで答えが分かってしまわないようにする。
+学習者には source の文（今回の語に当たる部分 blanks[].cue に下線と番号）と、template（訳文の枠。同じ番号の空欄）を見せ、
+空欄の部分を訳させる。hint と gloss は、学習者がヒントを開いたときだけ表示する。
+source にも、template の空欄以外の部分にも、答えが書かれていないようにする。
 - 学習者がすでに知っている語（known_words）と今回の語を中心に、4〜10 語程度の短い文を作る。それ以外の語はごく基本的なものに限る。
 - source には訳・意味・読みなどの注記（括弧書きなど）を入れない。学習者が知らないかもしれない語の意味は gloss に書く。
 - 今回の語がそれぞれの方向でなるべく 1 回ずつ問われるようにする（1 文に 1〜3 個）。
@@ -234,7 +235,7 @@ def shows_answer(source: str, answer: str, eq: list[list[str]] | tuple = ()) -> 
 def _clean_sentence(g: GenSentence, idx: int, eq: list[list[str]] | tuple = ()) -> Item | None:
     """{n} と blanks の対応を整える。対応がとれなければ None。
 
-    - 答え（や許容解）が出題する文に書かれている空欄は問わない（訳文の枠には答えを埋めておく）。
+    - 答え（や許容解）が出題する文や訳文の枠の空欄以外の部分に書かれている空欄は問わない（訳文の枠には答えを埋めておく）。
       和文の問題に学習言語の文が入ってしまった、出題の文に訳の注記を付けてしまった、などを防ぐ。
     - 下線（cue）がすべて見つかれば、番号を出題する文の中の並び（左から）に振り直す。
     """
@@ -246,8 +247,27 @@ def _clean_sentence(g: GenSentence, idx: int, eq: list[list[str]] | tuple = ()) 
     gb = {k: g.blanks[k - 1] for k in order}
     if any(not gb[k].answer.strip() for k in order):
         return None
-    keep = [k for k in order
-            if not any(shows_answer(source, a, eq) for a in [gb[k].answer, *gb[k].accept] if a.strip())]
+    # 答えが見えてしまう空欄を外す（出題する文と、訳文の枠の空欄以外の部分）。
+    # 外した空欄は訳文の枠に答えを埋めるので、それで見えるようになる空欄も外す
+    def leaks(k: int, shown: str) -> bool:
+        for a in [gb[k].answer, *gb[k].accept]:
+            if not a.strip():
+                continue
+            if shows_answer(source, a, eq):
+                return True
+            # 訳文の枠は答えと同じ言語なので、かな・漢字 1 字の答えは別の語の一部と区別できない
+            if shows_answer(shown, a, eq) and not (_is_ja(a) and len(_words(a, eq).strip()) < 2):
+                return True
+        return False
+
+    keep = list(order)
+    while True:
+        shown = re.sub(r"\{(\d+)\}", lambda m: gb[int(m.group(1))].answer
+                       if int(m.group(1)) in gb and int(m.group(1)) not in keep else " ", g.template)
+        nxt = [k for k in keep if not leaks(k, shown)]
+        if nxt == keep:
+            break
+        keep = nxt
     if not keep:
         return None
     spans = cue_spans(source, [gb[k].cue.strip() for k in keep])

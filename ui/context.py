@@ -5,6 +5,8 @@ app.py（エントリーポイント）が毎回の実行の最初に build() �
 
 from __future__ import annotations
 
+import dataclasses
+import hashlib
 import os
 from dataclasses import dataclass
 
@@ -14,7 +16,7 @@ from core import i18n
 from core.config_loader import ConfigError, LanguageConfig, ProviderConfig, Settings, load_settings
 from core.languages import learning_languages
 from core.learner import Profile, Registry, load_profile, load_registry, profile_exists
-from core.llm_analyzer import LLMSettings, Native
+from core.llm_analyzer import LLMError, LLMSettings, Native, chat_models, list_models, model_id
 from core.quiz import Quiz
 from core.store import Store, StoreError, db_file
 from core.vocab import WordInfo
@@ -29,6 +31,38 @@ def _open_store(path: str, code: int) -> Store:
 @st.cache_data(show_spinner=False, max_entries=32)
 def _vocab_state(path: str, lang_key: str, stamp: int, _lang: LanguageConfig, _store: Store):
     return _store.load_words(_lang), _store.list_quizzes(lang_key)
+
+
+@st.cache_data(ttl=300, show_spinner=False, max_entries=16)
+def _models(kind: str, base_url: str, key_fp: str, _s: LLMSettings) -> tuple[list[str], str]:
+    try:
+        return chat_models(list_models(_s)), ""
+    except LLMError as e:
+        return [], str(e)
+
+
+def available_models(s: LLMSettings) -> tuple[list[str], str]:
+    """いまの接続先とキーで使えるモデルの一覧と、取れなかったときの理由（5 分キャッシュ）。
+
+    OpenAI 互換でキーがなければ問い合わせない（Claude は SDK がログイン情報を探すので問い合わせる）。
+    """
+    if not s.api_key and s.kind != "anthropic":
+        return [], ""
+    fp = hashlib.sha256(s.api_key.encode()).hexdigest()[:16]
+    return _models(s.kind, s.base_url, fp, dataclasses.replace(s, timeout=10.0, max_retries=0))
+
+
+def clear_models() -> None:
+    _models.clear()
+
+
+def model_options(prov: ProviderConfig, avail: list[str], current: str = "") -> list[str]:
+    """モデルの選択肢。一覧を取れたときは使えるものだけ（設定の候補を先に）、取れないときは設定の候補。"""
+    if current and model_id(current) in avail:
+        current = model_id(current)
+    curated = [prov.default_model, *prov.models]
+    opts = [current, *[m for m in curated if m in avail], *avail] if avail else [current, *curated]
+    return [m for m in dict.fromkeys(opts) if m]
 
 
 @dataclass

@@ -52,7 +52,7 @@ Six screens, switched from the top navigation bar: Home, Read, Words, Grammar, Q
 | Read | Paste a text and analyze it. Check the interlinear view, fix the word, root, grammar and translation tables, then save. **Try a sample** fills in an example text |
 | Words | Your word book: search, filter, sort, and open a word to see the forms you met, example sentences, quiz results, roots and your notes |
 | Grammar | Your grammar book with a fixed table of contents. Inflection tables highlight the forms you've actually met; examples collect under each heading |
-| Quiz | Written quizzes in both directions, graded with spelling variants accepted. In sentence questions, the parts to translate are underlined and numbered from left to right, and you answer by number (blanks whose answer already appears in the sentence are dropped when the quiz is made); **Hints** shows the translation frame, grammar notes and word meanings. A broken quiz can be remade with the same words from the button next to the quiz picker (one AI call; that quiz's answer history is deleted). Also a collection of your mistakes and a practice drill |
+| Quiz | Written quizzes in both directions, graded with spelling variants accepted. In sentence questions, the parts to translate are underlined and numbered from left to right, and the translation frame below has matching numbered blanks; you answer by number (blanks whose answer already appears in the sentence or the frame are dropped when the quiz is made). **Hints** adds grammar notes and word meanings. A broken quiz can be remade with the same words from the button next to the quiz picker (one AI call; that quiz's answer history is deleted). Also a collection of your mistakes and a practice drill |
 | Settings | Languages, the AI provider and key, your learning data, and importing an old Obsidian vault |
 
 ![Grammar screen: a table of contents on the left; on the right, the selected heading's description and inflection tables, with cells for forms you've met shown in reverse.](docs/images/en-grammar.png)
@@ -95,6 +95,7 @@ Languages without their own analysis config (`configs/languages/*.yaml`) use a g
 - **Claude** uses the official `anthropic` SDK with structured outputs and streaming.
 - **OpenAI-compatible endpoints** fall back from JSON schema to JSON mode to prompt-only output when needed.
 - **Busy servers**: when the provider is overloaded (503 or 529), the app waits about 5 and then 12 seconds and retries. If it is still busy, it tries JSON mode once, then asks you to wait or pick another model.
+- **Model list**: Settings and the setup ask your provider which models your key can use and offer those (embedding, speech, image and similar models are left out). You can still type any model name.
 - **Test connection** checks your key and the model list, then sends a short message to the selected model. It warns you if the model is busy.
 - **API keys**: a key saved in Settings (`.env`) takes precedence over an environment variable with the same name, such as a `GEMINI_API_KEY` left by another tool.
 - **Calls**: one per analysis, one per quiz (made or remade), one light call for "Ask AI to recheck", and a very short one for "Test connection". The home screen makes no AI calls. Every call uses your provider's paid API.
