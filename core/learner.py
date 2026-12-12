@@ -72,6 +72,16 @@ class LLMPrefs:
 
 
 @dataclass
+class SpeechPrefs:
+    """文章の読み上げ。"""
+
+    engine: str = "browser"  # browser = ブラウザの声（無料） / ai = AI の声（Gemini の音声合成）
+    rate: float = 0.9  # 速さ（1 = ふつう）
+    model: str = ""  # AI の声のモデル（空なら使えるものから選ぶ）
+    voice: str = ""  # AI の声の種類（空なら既定）
+
+
+@dataclass
 class Profile:
     primary: str = "japanese"
     known: list[KnownLanguage] = field(default_factory=list)
@@ -79,6 +89,7 @@ class Profile:
     ui: str = ""  # 表示言語（ja / en）。空なら母語から決める
     learning: list[str] = field(default_factory=list)  # 学ぶ言語（先頭が既定）
     llm: LLMPrefs = field(default_factory=LLMPrefs)
+    speech: SpeechPrefs = field(default_factory=SpeechPrefs)
 
     def level_of(self, key: str) -> str:
         return next((k.level for k in self.known if k.language == key), "")
@@ -189,6 +200,7 @@ def load_profile() -> Profile:
         max_subs = 2
     primary = str(data.get("primary") or "japanese")
     llm = data.get("llm") or {}
+    sp = data.get("speech") or {}
     return Profile(
         primary=primary, known=[k for k in known if k.language != primary], max_subs=max_subs,
         ui=str(data.get("ui_language") or ""),
@@ -196,6 +208,9 @@ def load_profile() -> Profile:
         llm=LLMPrefs(provider=str(llm.get("provider") or ""), model=str(llm.get("model") or ""),
                      base_url=str(llm.get("base_url") or ""), effort=str(llm.get("effort") or ""),
                      temperature=_num(llm.get("temperature"), float), timeout=_num(llm.get("timeout"), int)),
+        speech=SpeechPrefs(engine="ai" if sp.get("engine") == "ai" else "browser",
+                           rate=min(2.0, max(0.5, _num(sp.get("rate"), float) or 0.9)),
+                           model=str(sp.get("model") or ""), voice=str(sp.get("voice") or "")),
     )
 
 
@@ -211,6 +226,7 @@ _PROFILE_HEADER = """\
 #                       stage は自己申告の段階（0〜5）。ホーム画面の地図の下限になる
 #    max_sub_translations: 副訳の最大数
 #    llm              : 解析に使う AI（API キーは .env に保存）
+#    speech           : 文章の読み上げ（engine: browser = ブラウザの声 / ai = Gemini の音声合成、rate: 速さ）
 # ===========================================================================
 
 """
@@ -228,6 +244,7 @@ def save_profile(p: Profile, path: Path = PROFILE_PATH) -> None:
         ],
         "max_sub_translations": p.max_subs,
         **({"llm": llm} if llm else {}),
+        **({"speech": sp} if (sp := {k: v for k, v in vars(p.speech).items() if v != getattr(SpeechPrefs(), k)}) else {}),
     }
     text = _PROFILE_HEADER + yaml.safe_dump(body, allow_unicode=True, sort_keys=False, width=1000)
     path.write_text(text, encoding="utf-8", newline="\n")

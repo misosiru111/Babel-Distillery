@@ -127,6 +127,13 @@ sample: |-
   sol serenat omnia.
 sample_title: Carmina Burana — Ecce gratum
 
+# 読み上げ
+#   speech_lang : ブラウザの声の言語コード。ラテン語の声はふつう入っていないので、イタリア語の声で読む
+#   speech_style: AI の声（Gemini）に伝える発音の指示。古典式にするなら
+#                 "Classical (restored) Latin pronunciation: v as w, c and g always hard, ae as ai" など
+speech_lang: it
+speech_style: Ecclesiastical (Italianate) Latin pronunciation
+
 # UI とプロンプトで使う品詞の一覧
 parts_of_speech:
   - 名詞

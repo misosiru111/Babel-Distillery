@@ -124,6 +124,9 @@ class LanguageConfig(BaseModel):
     # 「読む」画面の例文（初めての人が試すため）と、その出典
     sample: str = ""
     sample_title: str = ""
+    # 読み上げ: ブラウザの声の言語コード（空なら言語の登録コード）と、AI の声に伝える発音の指示（英語）
+    speech_lang: str = ""
+    speech_style: str = ""
 
     @model_validator(mode="after")
     def _check(self) -> "LanguageConfig":

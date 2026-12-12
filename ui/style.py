@@ -126,7 +126,35 @@ textarea { font-size: .98rem !important; line-height: 1.75 !important; }
 .wr .c, .wr .f { font-size: .8rem; color: var(--ink-2); margin-top: .15rem; }
 .wr .f { color: var(--mute); }
 
+/* ---- 読み上げ ---- */
+.say { display: inline-flex; align-items: center; gap: .35rem; border: 0; background: none; margin: 0; padding: .2rem;
+  cursor: pointer; color: var(--mute); font: inherit; line-height: 1; border-radius: 2px; }
+.say:hover { color: var(--ink); }
+.say.on, .say.cur { color: var(--ink); background: var(--wash); }
+.say i { font-family: 'Material Symbols Rounded'; font-style: normal; font-weight: 400; font-size: 18px; line-height: 1;
+  font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; }
+.say.on i, .say.cur i { animation: say-pulse 1s ease-in-out infinite; }
+@keyframes say-pulse { 50% { opacity: .3; } }
+.ip .no .say { display: flex; margin: .5rem 0 0 -.2rem; }
+.say-all { border: 1px solid var(--line); padding: .4rem .65rem; font-size: .85rem; color: var(--ink-2); }
+.say-note { position: fixed; left: 50%; bottom: 1.6rem; transform: translateX(-50%); z-index: 1000; max-width: 34rem;
+  background: var(--ink); color: var(--paper); font-size: .82rem; line-height: 1.6; padding: .55rem .9rem; border-radius: 2px; }
+.st-key-ttsbox { display: none; }
+
 /* ---- grammar ---- */
+/* 左の目次: 本文をスクロールしても画面に残り、目次だけを別にスクロールできる。
+   Streamlit は keyed コンテナを同じ高さの枠で包むので、sticky はその枠（.st-key-grow の子）に付ける。
+   上端は、本文に重なる上部のナビゲーション（約 56px）の下にそろえる。検索欄は動かさず、見出しの一覧だけを
+   スクロールする。一覧の高さは、最初の位置（上部の行と検索欄の下）から画面に収まる分にして、
+   本文が短いときに目次が上に押し出されないようにする */
+.st-key-grow > div:has(> .st-key-gtoc) { position: sticky; top: var(--gtoc-top, 4.25rem); align-self: flex-start; flex-shrink: 0; }
+.st-key-gtoc_list { max-height: calc(100vh - 13rem); overflow-y: auto; overscroll-behavior: contain;
+  padding-right: .6rem; scrollbar-width: thin; scrollbar-color: var(--mute) transparent; }
+@media (max-width: 760px) {
+  .st-key-grow > div:has(> .st-key-gtoc) { position: static; width: 100%; }
+  .st-key-gtoc { width: 100% !important; }
+  .st-key-gtoc_list { max-height: 45vh; }
+}
 .gch { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin: 1rem 0 .1rem; }
 [class*="st-key-gi_"] button { min-height: 0; padding: .12rem 0; justify-content: flex-start; text-align: left; }
 [class*="st-key-gi_"] button p { font-size: .86rem; color: var(--ink-2); letter-spacing: 0; white-space: normal; overflow: visible; text-overflow: clip; text-align: left; }

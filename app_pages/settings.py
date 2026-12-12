@@ -9,10 +9,11 @@ import pandas as pd
 import streamlit as st
 
 from core import i18n
+from core import speech as ai_speech
 from core.config_loader import ConfigError, save_env_var
 from core.i18n import t
 from core.languages import support
-from core.learner import KnownLanguage, save_profile
+from core.learner import KnownLanguage, SpeechPrefs, save_profile
 from core.llm_analyzer import LLMBusyError, LLMError, LLMSettings, chat_models, list_models, ping
 from core.store import PROJECT_DIR, StoreError, db_file
 from core.vault_import import VaultImportError, import_vault
@@ -154,6 +155,39 @@ with tab_ai:
             except (ConfigError, OSError) as e:
                 st.error(str(e))
     st.caption(t("set.key_note"))
+
+    # --- 読み上げ
+    st.divider()
+    sp = profile.speech
+    gem = settings.providers.get("gemini")
+    gem_key = (os.getenv(gem.api_key_env, "") if gem else "").strip()
+    st.markdown(f"**{t('speech.title')}**")
+    engine = st.segmented_control(
+        t("speech.engine"), ["browser", "ai"], default=sp.engine, required=True, key="sp_engine",
+        format_func=lambda k: t("speech.browser") if k == "browser" else t("speech.ai"), help=t("speech.engine_help"))
+    rate = st.slider(t("speech.rate"), 0.5, 1.5, float(sp.rate), 0.05, key="sp_rate", help=t("speech.rate_help"))
+    sp_model, sp_voice = sp.model, sp.voice
+    if engine == "ai":
+        if not gem_key:
+            st.warning(t("speech.no_gemini"), icon=":material/key:")
+        tts = context.tts_models(gem_key, gem.base_url) if gem else []
+        current = ai_speech.pick_model(tts, sp.model)
+        sp_model = st.selectbox(t("speech.model"), list(dict.fromkeys([current, *tts])), key="sp_model",
+                                accept_new_options=True, help=t("speech.model_help"))
+        voices = list(ai_speech.VOICES)
+        sp_voice = st.selectbox(t("speech.voice"), voices, key="sp_voice",
+                                index=voices.index(sp.voice) if sp.voice in voices else 0)
+        st.caption(t("speech.ai_note"))
+    if st.button(t("common.save"), icon=":material/save:", key="sp_save"):
+        try:
+            profile.speech = SpeechPrefs(engine=engine or "browser", rate=float(rate),
+                                         model=(sp_model or "").strip() if engine == "ai" else sp.model,
+                                         voice=(sp_voice or "") if engine == "ai" else sp.voice)
+            save_profile(profile)
+            context.flash("success", t("speech.saved"))
+            st.rerun()
+        except OSError as e:
+            st.error(str(e))
 
 # ---------------------------------------------------------------------------
 # 学習データ

@@ -108,6 +108,32 @@ def _short_gloss(meaning: str) -> str:
     return g if len(g) <= 12 else g[:11] + "…"
 
 
+def sentence_texts(result: AnalysisResult, lang: LanguageConfig, source_text: str) -> list[str]:
+    """原文を、行間訳ビューの文（行）ごとに切り分けた文字列（読み上げ用）。"""
+    tokens = result.tokens
+    source = unicodedata.normalize("NFC", source_text or "")
+    if not tokens or not result.sentences:
+        return [source.strip()] if source.strip() else []
+    keys = [c.key for c in lang.table_columns]
+    surface_key = "surface" if "surface" in keys else keys[0]
+    spans = _locate(source, [t.cells.get(surface_key, "") for t in tokens])
+    starts = []
+    for s in result.sentences:
+        located = [spans[p][0] for p in range(s.first_token, min(s.last_token, len(spans) - 1) + 1) if spans[p]]
+        starts.append(min(located) if located else None)
+    out = []
+    for si in range(len(result.sentences)):
+        a = 0 if si == 0 else starts[si]
+        b = next((x for x in starts[si + 1:] if x is not None), len(source))
+        if a is None:  # 原文の中に見つからない文は、語をつないで読む
+            s = result.sentences[si]
+            out.append(" ".join(tokens[p].cells.get(surface_key, "") for p in range(s.first_token, s.last_token + 1)
+                                if p < len(tokens)))
+        else:
+            out.append(" ".join(source[a:b].split()))
+    return out
+
+
 # ---------------------------------------------------------------------------
 # 描画
 # ---------------------------------------------------------------------------
@@ -121,11 +147,13 @@ def render(
     primary_code: str = "ja",
     sub_codes: dict[str, str] | None = None,
     new_flags: list[bool] | None = None,
+    speak_button=None,
 ) -> str:
     """行間訳ビューの HTML（<style> 込み）を返す。
 
     sub_codes: 副訳の言語キー → 表示コード（例: english → en）。この順で副訳の行を並べる。
     new_flags: 語ごとの新出フラグ（● 印を付ける）。
+    speak_button: 文の番号（0 から）→ 読み上げボタンの HTML。指定すると各文の番号の下に置く。
     """
     layers = DEFAULT_LAYERS if layers is None else layers
     tokens = result.tokens
@@ -280,7 +308,7 @@ def render(
             tr_lines.append(f'<div class="{cls}">{lc}<span class="tx">{"".join(spans_html)}</span></div>')
 
         rows.append(
-            f'<div class="row"><div class="no">{si + 1:02d}</div>'
+            f'<div class="row"><div class="no">{si + 1:02d}{speak_button(si) if speak_button else ""}</div>'
             f'<div class="body"><div class="src">{"".join(parts)}</div>'
             f'{"".join(tr_lines)}</div></div>'
         )

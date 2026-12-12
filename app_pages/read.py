@@ -2,22 +2,25 @@
 
 from __future__ import annotations
 
+import os
 import uuid
 
 import pandas as pd
 import streamlit as st
 
 from core import i18n
+from core import speech as ai_speech
 from core.grammar_book import load_catalog
 from core.i18n import t
-from core.interlinear import DEFAULT_LAYERS, LAYERS, layer_label
+from core.interlinear import DEFAULT_LAYERS, LAYERS, layer_label, sentence_texts
 from core.interlinear import render as render_interlinear
 from core.learner import default_subs, rank_known
 from core.llm_analyzer import AnalysisResult, LLMError, analyze, normalize
 from core.quiz import create_due_quizzes, tested_keys
-from core.store import StoreError
+from core.store import StoreError, db_file
 from core.vocab import collect_entries, initial_flags, next_no, untested
 from ui import context
+from ui import speech as voice
 
 ctx = context.get()
 ss = st.session_state
@@ -152,9 +155,39 @@ a_lang = ctx.languages[a_lk]
 if a_lk != lk:
     st.caption(t("read.other_language", name=ctx.name(a_lk)))
 
-layers = st.pills(t("read.layers"), list(LAYERS), selection_mode="multi", default=DEFAULT_LAYERS,
-                  format_func=layer_label, key=f"layers_{aid}", label_visibility="collapsed")
+with st.container(horizontal=True, vertical_alignment="center"):
+    layers = st.pills(t("read.layers"), list(LAYERS), selection_mode="multi", default=DEFAULT_LAYERS,
+                      format_func=layer_label, key=f"layers_{aid}", label_visibility="collapsed")
+    st.space("stretch")
+    speech_bar = st.container(horizontal=True, vertical_alignment="center", width="content", gap="small")
 interlinear_slot = st.container()
+
+# --- 読み上げ（ブラウザの声は無料ですぐ鳴る。AI の声は作った文だけ、その音声で鳴らす）
+sp = profile.speech
+s_info = registry.info(a_lk)
+s_texts = sentence_texts(res, a_lang, analysis["source"])
+s_audio: dict[int, bytes] = {}
+s_gem = settings.providers.get("gemini")
+s_key = (os.getenv(s_gem.api_key_env, "") if s_gem else "").strip()
+s_ai = sp.engine == "ai" and bool(s_key) and bool(s_texts)
+if s_ai:
+    s_dir = db_file(settings).parent / "speech"
+    s_kw = dict(model=ai_speech.pick_model(context.tts_models(s_key, s_gem.base_url), sp.model),
+                voice=sp.voice or ai_speech.DEFAULT_VOICE, language=s_info.en, style=a_lang.speech_style)
+    s_audio = {i: w for i, x in enumerate(s_texts) if (w := ai_speech.cached(s_dir, x, **s_kw))}
+with speech_bar:
+    if s_texts:
+        st.html(voice.button("all", t("speech.play_all"), t("speech.all")), width="content")
+    s_missing = [i for i in range(len(s_texts)) if i not in s_audio]
+    if s_ai and s_missing and st.button(t("speech.make", n=len(s_missing)), icon=":material/graphic_eq:",
+                                        help=t("speech.make_help"), key=f"tts_make_{aid}"):
+        try:
+            with st.spinner(t("speech.making", n=len(s_missing))):
+                for i in s_missing:
+                    ai_speech.make(s_dir, s_texts[i], api_key=s_key, **s_kw)
+        except LLMError as e:
+            context.flash("error", str(e))
+        st.rerun()
 a_subs: list[str] = analysis.get("subs") or [x.language for x in res.sub_translations]
 sub_labels = {k: registry.info(k).label for k in a_subs}
 
@@ -294,7 +327,13 @@ with interlinear_slot:
         primary_code=registry.info(profile.primary).code,
         sub_codes={k: registry.info(k).code for k in a_subs},
         new_flags=new_flags,
+        speak_button=(lambda i: voice.button(str(i), t("speech.play_sentence"))) if s_texts else None,
     ))
+    if s_texts:
+        voice.install(s_texts, langs=list(dict.fromkeys(x for x in (s_info.code, a_lang.speech_lang) if x)),
+                      rate=sp.rate, mode="ai" if s_ai else "browser",
+                      msg_no_voice=t("speech.no_voice", lang=s_info.name), msg_no_speech=t("speech.no_speech"))
+        voice.audio_slots(s_audio)
 
 # ---------------------------------------------------------------------------
 # 保存

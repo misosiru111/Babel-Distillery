@@ -53,6 +53,12 @@ grayTextColor = "#6B6B6B"
 backgroundColor = "#FAFAFA"
 secondaryBackgroundColor = "#FFFFFF"
 
+[server]
+# このPCからだけ開ける（同じネットワークの他の端末からは開けない）。
+# 開いた人があなたのAPIキーで解析でき、設定も変えられるため。
+# 他の端末からも使うときは、信頼できるネットワークでだけ `--server.address 0.0.0.0` を付けて起動する。
+address = "localhost"
+
 [client]
 toolbarMode = "minimal"
 

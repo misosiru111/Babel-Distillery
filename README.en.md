@@ -31,6 +31,7 @@ streamlit run app.py
 ```
 
 After the title screen, a short setup runs the first time you start the app.
+The app only accepts connections from this computer (`server.address` in `.streamlit/config.toml`), because anyone who opens it can run analyses on your API key and change your settings. To use it from other devices, start it with `streamlit run app.py --server.address 0.0.0.0`, and only on a network you trust.
 
 ![Setup: "What do you want to learn?" with a row of language buttons; Latin and French are selected.](docs/images/en-setup.png)
 
@@ -49,11 +50,11 @@ Six screens, switched from the top navigation bar: Home, Read, Words, Grammar, Q
 | Screen | What it does |
 | :--- | :--- |
 | Home | Dot-matrix world map that lights up with your progress; zoom, drag, full screen, per-country language breakdown, and **world reach**: the share of the world's population you can talk with. Right after a wheel zoom, page scrolling pauses briefly so momentum doesn't carry the page away |
-| Read | Paste a text and analyze it. Check the interlinear view, fix the word, root, grammar and translation tables, then save. **Try a sample** fills in an example text |
+| Read | Paste a text and analyze it. Check the interlinear view, fix the word, root, grammar and translation tables, then save. **Try a sample** fills in an example text. Speaker buttons read each sentence or the whole text aloud: with your browser's voice for free (Latin uses an Italian voice), or with an AI voice (Gemini, Ecclesiastical pronunciation for Latin) chosen in Settings |
 | Words | Your word book: search, filter, sort, and open a word to see the forms you met, example sentences, quiz results, roots and your notes |
-| Grammar | Your grammar book with a fixed table of contents. Inflection tables highlight the forms you've actually met; examples collect under each heading |
+| Grammar | Your grammar book with a fixed table of contents. Inflection tables highlight the forms you've actually met; examples collect under each heading. The table of contents stays on screen and scrolls separately from the page |
 | Quiz | Written quizzes in both directions, graded with spelling variants accepted. In sentence questions, the parts to translate are underlined and numbered from left to right, and the translation frame below has matching numbered blanks; you answer by number (blanks whose answer already appears in the sentence or the frame are dropped when the quiz is made). **Hints** adds grammar notes and word meanings. A broken quiz can be remade with the same words from the button next to the quiz picker (one AI call; that quiz's answer history is deleted). Also a collection of your mistakes and a practice drill |
-| Settings | Languages, the AI provider and key, your learning data, and importing an old Obsidian vault |
+| Settings | Languages, the AI provider and key, read-aloud voice and speed, your learning data, and importing an old Obsidian vault |
 
 ![Grammar screen: a table of contents on the left; on the right, the selected heading's description and inflection tables, with cells for forms you've met shown in reverse.](docs/images/en-grammar.png)
 
@@ -78,7 +79,7 @@ Languages without their own analysis config (`configs/languages/*.yaml`) use a g
 ### Adding more
 
 - **A language to learn or a native language**: add it to `configs/language_registry.yaml`.
-- **A dedicated analysis config**: copy `configs/languages/latin.yaml`. `{native}` in prompts is replaced with the learner's native language. The output schema is built from `table_columns`.
+- **A dedicated analysis config**: copy `configs/languages/latin.yaml`. `{native}` in prompts is replaced with the learner's native language. The output schema is built from `table_columns`. `speech_lang` sets the browser voice language and `speech_style` the pronunciation for the AI voice.
 - **A core vocabulary list**: put a tab-separated file (`rank`, `headword`, `lemmas`, `pos`) in `data/core_vocab/` and point `core_vocab` at it.
 - **A grammar table of contents**: follow `data/grammar/latin.yaml`. Put English headings in `data/grammar/en/{language}.yaml`.
 - **An interface language**: copy `locales/en.yaml`, translate it, and add it to `UI_LANGUAGES` in `core/i18n.py`.
@@ -98,7 +99,7 @@ Languages without their own analysis config (`configs/languages/*.yaml`) use a g
 - **Model list**: Settings and the setup ask your provider which models your key can use and offer those (embedding, speech, image and similar models are left out). You can still type any model name.
 - **Test connection** checks your key and the model list, then sends a short message to the selected model. It warns you if the model is busy.
 - **API keys**: a key saved in Settings (`.env`) takes precedence over an environment variable with the same name, such as a `GEMINI_API_KEY` left by another tool.
-- **Calls**: one per analysis, one per quiz (made or remade), one light call for "Ask AI to recheck", and a very short one for "Test connection". The home screen makes no AI calls. Every call uses your provider's paid API.
+- **Calls**: one per analysis, one per quiz (made or remade), one light call for "Ask AI to recheck", a very short one for "Test connection", and one per sentence when you make AI voice audio (Gemini; saved and reused). The home screen makes no AI calls. Every call uses your provider's paid API.
 
 ## Your data
 
@@ -114,5 +115,12 @@ Languages without their own analysis config (`configs/languages/*.yaml`) use a g
 | Latin core vocabulary | [Dickinson College Commentaries Latin Core Vocabulary](https://dcc.dickinson.edu/latin-core-list1) | CC BY-SA |
 | English core vocabulary | [New General Service List 1.2](https://www.newgeneralservicelist.com/) (Browne, Culligan, Phillips) | CC BY-SA 4.0 |
 | Sample texts | *Carmina Burana* "Ecce gratum"; Jane Austen, *Pride and Prejudice* | Public domain |
+
+## License
+
+- The code is under the [MIT License](LICENSE).
+- Data from external sources keeps its own license, listed in the table above.
+- The core vocabulary in `data/core_vocab/` is CC BY-SA, with attribution at the top of each file.
+- The license text for the files built from Unicode CLDR (`data/world/territories.json` and `names.en.json`) is in `data/world/LICENSE-UNICODE.txt`.
 
 The project structure is described in the [Japanese README](README.md#プロジェクト構成).

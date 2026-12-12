@@ -21,6 +21,32 @@ from ui.style import empty, label
 
 esc = html.escape
 ctx = context.get()
+
+# 目次の見出し一覧のスクロール位置を、見出しを選んだあと（再実行）も保つ。
+# 再実行の途中で一覧の中身が一瞬消えてスクロールが先頭に戻されるので、ユーザーが動かした位置を覚えて戻す。
+# 位置は検索語ごとに覚える（検索を変えたら先頭から）。
+_KEEP_TOC_SCROLL = """<script>
+(() => {
+  if (window.__gtocKeep) return;
+  window.__gtocKeep = true;
+  const saved = {};
+  let changed = 0;
+  const query = () => (document.querySelector('.st-key-gtoc input') || {}).value || '';
+  new MutationObserver(() => {
+    changed = performance.now();
+    const e = document.querySelector('.st-key-gtoc_list');
+    if (!e) return;
+    if (!e.__gtoc) {
+      e.__gtoc = true;
+      e.addEventListener('scroll', () => {
+        if (performance.now() - changed > 400) saved[query()] = e.scrollTop;  // 書き換え中のスクロールは覚えない
+      }, { passive: true });
+    }
+    const want = saved[query()] || 0;
+    if (Math.abs(e.scrollTop - want) > 1 && e.scrollHeight - e.clientHeight >= want) e.scrollTop = want;
+  }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>"""
 ss = st.session_state
 lk, store = ctx.lang_key, ctx.store
 
@@ -97,11 +123,16 @@ hits = {it.id: [cell_forms(it, tb, forms) for tb in it.tables] for it in items.v
 met = {k: len({s for h in v for lst in h.values() for s in lst}) for k, v in hits.items()}
 
 sel_key = f"gsel_{lk}"
-left, right = st.columns([1, 2.7], gap="large")
+# 左の目次は本文をスクロールしても画面に残り、見出しの一覧だけを別にスクロールできる
+# （ui/style.py の .st-key-gtoc / .st-key-gtoc_list）
+row = st.container(horizontal=True, gap="large", key="grow")
+left = row.container(key="gtoc", width=300)
+right = row.container(key="gbody")
 with left:
     q = st.text_input(t("grammar.search"), key=f"gq_{lk}", placeholder=t("grammar.search_ph"),
                       label_visibility="collapsed", icon=":material/search:")
     fq = fold(q)
+    toc = st.container(key="gtoc_list")
 
     def hit(it: Item) -> bool:
         if not fq:
@@ -115,18 +146,19 @@ with left:
         shown = [it for it in its if hit(it)]
         if not shown:
             continue
-        st.html(f'<div class="gch">{esc(ch)}</div>')
+        toc.html(f'<div class="gch">{esc(ch)}</div>')
         for it in shown:
             n_ex, n_f = len(by_item.get(it.id, [])), met.get(it.id, 0)
             badge = " · ".join(x for x in [f"{t('grammar.n_ex')} {n_ex}" if n_ex else "",
                                            f"{t('grammar.n_forms')} {n_f}" if n_f else ""] if x)
-            st.button(f"{'▸ ' if it.id == sel else ''}{it.title}" + (f"　{badge}" if badge else ""),
+            toc.button(f"{'▸ ' if it.id == sel else ''}{it.title}" + (f"　{badge}" if badge else ""),
                       key=f"gi_{lk}_{it.id}", type="tertiary", on_click=ss.__setitem__, args=(sel_key, it.id))
     if by_item.get(UNSORTED):
-        st.html(f'<div class="gch">{esc(t("grammar.unsorted"))}</div>')
-        st.button(f"{'▸ ' if sel == UNSORTED else ''}{t('grammar.unsorted_items')}　{len(by_item[UNSORTED])}",
+        toc.html(f'<div class="gch">{esc(t("grammar.unsorted"))}</div>')
+        toc.button(f"{'▸ ' if sel == UNSORTED else ''}{t('grammar.unsorted_items')}　{len(by_item[UNSORTED])}",
                   key=f"gi_{lk}__unsorted", type="tertiary", on_click=ss.__setitem__, args=(sel_key, UNSORTED),
                   help=t("grammar.unsorted_help"))
+    st.html(_KEEP_TOC_SCROLL, unsafe_allow_javascript=True)
 
 with right:
     if sel == UNSORTED:

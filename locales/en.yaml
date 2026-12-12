@@ -359,6 +359,7 @@ err:
   busy: The AI server is busy ({code}, {model}). Wait a moment and try again, or pick another model in Settings.
   api: "API error ({code}): {msg}"
   unexpected: "Unexpected error: {msg}"
+  no_audio: The AI returned no audio. Please try again.
   no_model: No model selected.
   refusal: "The AI declined to answer {msg}"
   no_valid_output: Couldn't get a valid response from the AI.
@@ -369,3 +370,26 @@ err:
   no_title: The source is empty.
   save_failed: "Saving failed (nothing was written): {msg}"
   vault_missing: "Vault folder not found: {path}"
+
+speech:
+  title: Read aloud
+  all: All
+  play_all: Read the whole text aloud (click again to stop)
+  play_sentence: Read this sentence aloud (click again to stop)
+  no_voice: This browser has no voice for {lang}. Add one in your OS settings, or switch to the AI voice in Settings.
+  no_speech: This browser can't read text aloud.
+  make: Make AI voice ({n} sentences)
+  make_help: Creates audio for each sentence with Gemini speech synthesis. Each sentence costs a small amount; audio is saved and reused, so the same sentence is never charged twice.
+  making: Making the AI voice ({n} sentences)…
+  engine: Voice
+  browser: Browser voice (free)
+  ai: AI voice (Gemini)
+  engine_help: The browser voice is free and plays instantly. It uses the voices installed in your OS and browser; if there's no voice for the language, a related one is used (Italian for Latin). The AI voice uses Gemini speech synthesis and follows the pronunciation set for the language (Ecclesiastical for Latin).
+  rate: Speed
+  rate_help: 1 is normal speed. Applies to both the browser voice and the AI voice.
+  model: Speech model
+  model_help: Speech synthesis models available with your Gemini API key.
+  voice: Voice
+  ai_note: On the Read screen, "Make AI voice" creates audio only for sentences that don't have it yet (a small cost per sentence). Until then, the browser voice is used.
+  no_gemini: The AI voice needs a Gemini API key. Choose Gemini as the AI provider above and save its key.
+  saved: Read-aloud settings saved

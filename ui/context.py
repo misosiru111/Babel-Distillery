@@ -54,6 +54,23 @@ def available_models(s: LLMSettings) -> tuple[list[str], str]:
 
 def clear_models() -> None:
     _models.clear()
+    _tts.clear()
+
+
+@st.cache_data(ttl=600, show_spinner=False, max_entries=4)
+def _tts(key_fp: str, _s: LLMSettings) -> list[str]:
+    try:
+        return sorted({model_id(i) for i in list_models(_s) if "tts" in i})
+    except LLMError:
+        return []
+
+
+def tts_models(api_key: str, base_url: str) -> list[str]:
+    """Gemini のキーで使える音声合成のモデル（10 分キャッシュ。取れなければ空）。base_url: Gemini の接続先。"""
+    if not api_key:
+        return []
+    s = LLMSettings(base_url=base_url, api_key=api_key, model="", kind="openai", timeout=10.0, max_retries=0)
+    return _tts(hashlib.sha256(api_key.encode()).hexdigest()[:16], s)
 
 
 def model_options(prov: ProviderConfig, avail: list[str], current: str = "") -> list[str]:
